@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Slingshot Organizer
+  Copyright (C) 2021-2026 Slingshot Collective
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="menstrual_events" />
+        <include domain="file" path="backed_up_settings.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="menstrual_events" />
+        <include domain="file" path="backed_up_settings.json" />
+    </device-transfer>
+</data-extraction-rules>

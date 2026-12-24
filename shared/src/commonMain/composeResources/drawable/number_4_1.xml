@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100.000000dp"
+    android:height="136.923077dp"
+    android:viewportWidth="100.000000"
+    android:viewportHeight="136.923077">
+
+    <group
+            android:translateY="136.923077"
+            android:scaleX="0.076923"
+            android:scaleY="-0.076923">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M564 1650 c-6 -6 -34 -12 -61 -14 -84 -6 -92 -14 -91 -100 0 -41 -4 -81 -8 -88 -9
+-15 -30 -146 -43 -268 -8 -74 -28 -151 -48 -184 -4 -6 -8 -24 -10 -41 -2 -16 -11
+-46 -21 -66 -26 -53 -10 -98 43 -116 38 -13 75 -10 75 6 0 5 24 25 53 45 l53 37
+120 -5 c123 -4 222 -19 256 -37 15 -8 18 -17 13 -32 -4 -12 -11 -80 -16 -152 -11
+-168 -26 -329 -34 -380 -5 -33 -3 -44 15 -62 12 -13 33 -23 49 -23 20 0 31 -7 39
+-25 20 -44 64 -24 78 35 4 19 8 118 8 220 1 204 13 404 26 435 22 55 53 216 51 268
+-2 43 2 64 14 78 18 19 40 170 30 197 -3 8 1 22 10 32 26 29 54 194 36 219 -14 22
+-145 16 -185 -7 -31 -18 -31 -19 -38 -124 -3 -58 -11 -116 -18 -128 -6 -12 -14 -88
+-17 -173 -5 -128 -9 -156 -25 -180 -11 -15 -24 -25 -28 -22 -5 3 -21 -2 -35 -11
+-20 -13 -28 -14 -39 -5 -18 15 -119 32 -203 35 -34 1 -65 4 -68 8 -3 3 -1 25 4 49
+14 59 43 237 45 274 1 17 5 37 8 45 23 66 30 93 35 152 5 53 2 72 -11 93 -17 26
+-44 33 -62 15z" />
+    </group>
+</vector>

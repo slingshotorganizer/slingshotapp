@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="282.36585dp"
+    android:height="282.36585dp"
+    android:viewportWidth="282.36585"
+    android:viewportHeight="282.36585">
+
+    <path
+        android:fillColor="#ffffff"
+        android:fillAlpha="0"
+        android:strokeColor="#000000"
+        android:strokeWidth="25.22300339"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"
+        android:pathData="M 141.18292 12.61149 C 212.190960053 12.61149 269.75435 70.1748799471 269.75435 141.18292 C 269.75435 212.190960053 212.190960053 269.75435 141.18292 269.75435 C 70.1748799471 269.75435 12.61149 212.190960053 12.61149 141.18292 C 12.61149 70.1748799471 70.1748799471 12.61149 141.18292 12.61149 Z" />
+</vector>

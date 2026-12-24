@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Slingshot Organizer
+  Copyright (C) 2021-2026 Slingshot Collective
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="app_name">Slingshot Organizer</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="dialog_ok">Ok</string>
+    <string name="dialog_cancel">Cancel</string>
+
+    <string name="dialog_add_title">Add Event</string>
+    <string name="dialog_add_discard">Discard</string>
+    <string name="dialog_add_save">Save</string>
+
+    <string name="dialog_add_event_desc">Event name</string>
+    <string name="dialog_add_event_details">Details</string>
+    <string name="dialog_add_from">From</string>
+    <string name="dialog_add_to">To</string>
+    <string name="dialog_add_all_day">All-day</string>
+    <string name="dialog_add_colour">Colour</string>
+    <string name="dialog_add_reminder">Reminder</string>
+    <string name="dialog_add_repeats">Repeats</string>
+    <string name="dialog_add_account">Account</string>
+    <string name="dialog_add_calendar">Calendar</string>
+    <string name="dialog_add_no_accounts_toast">No Accounts have been enabled. Please enable an account in Settings before adding an event.</string>
+
+    <string name="dialog_event_desc">Description</string>
+    <string name="dialog_event_from">From</string>
+    <string name="dialog_event_to">To</string>
+    <string name="dialog_event_all_day">All-day</string>
+    <string name="dialog_event_colour">Colour</string>
+    <string name="dialog_event_ok">Ok</string>
+    <string name="dialog_event_edit">Edit</string>
+    <string name="dialog_event_delete">Delete</string>
+    <string name="dialog_event_title">Event Details</string>
+    <string name="dialog_event_repeats_yes">Yes</string>
+    <string name="dialog_event_repeats_no">Does not repeat</string>
+
+    <string name="dialog_delete_title">Delete Event</string>
+    <string name="dialog_delete_message">Are you sure you want to delete this event?</string>
+    <string name="dialog_delete_confirm">Delete</string>
+    <string name="dialog_delete_cancel">Cancel</string>
+    <string name="dialog_delete_repeat_title">Repeating Event</string>
+    <string name="dialog_delete_repeat_message">This event is set to repeat on multiple days. Would you like to delete all repetitions or just the one for this day?</string>
+    <string name="dialog_delete_repeat_all">All</string>
+    <string name="dialog_delete_repeat_just_one">Only One</string>
+
+    <string name="dialog_edit_title">Edit Event</string>
+    <string name="dialog_edit_message">Are you sure you want to edit this event?</string>
+    <string name="dialog_edit_confirm">Save Changes</string>
+    <string name="dialog_edit_cancel">Cancel</string>
+
+    <string name="dialog_historical_title">Historical Events</string>
+    <string name="dialog_historical_close">Close</string>
+
+    <string name="drawer_open">Open Settings Drawer</string>
+    <string name="drawer_close">Close Settings Drawer (Esc)</string>
+
+    <string name="tooltip_today">Jump to Today (Ctrl+T)</string>
+    <string name="tooltip_month_view">Month View (Ctrl+1)</string>
+    <string name="tooltip_week_view">Week View (Ctrl+2)</string>
+    <string name="tooltip_day_view">Day View (Ctrl+3)</string>
+    <string name="tooltip_prev_month">Previous Month (Shift+←)</string>
+    <string name="tooltip_next_month">Next Month (Shift+→)</string>
+    <string name="tooltip_prev_week">Previous Week (←)</string>
+    <string name="tooltip_next_week">Next Week (→)</string>
+    <string name="tooltip_prev_day">Previous Day (←)</string>
+    <string name="tooltip_next_day">Next Day (→)</string>
+    <string name="tooltip_add_event">Add Event (Ctrl+N)</string>
+    <string name="tooltip_sync">Sync Calendars (Ctrl+R)</string>
+    <string name="tooltip_menstrual">Click or press Space to toggle flow; long-press or right-click for Menstrual Calendar</string>
+    <string name="tooltip_moon_phase">View Lunar Event (Enter)</string>
+    <string name="tooltip_historical_events">View all historical events (Enter)</string>
+    <string name="tooltip_event_item">View event details (Enter)</string>
+    <string name="tooltip_close_esc">Close (Esc)</string>
+    <string name="tooltip_discard_esc">Discard (Esc)</string>
+    <string name="tooltip_back_settings">Back to Settings (Esc)</string>
+    <string name="tooltip_pick_colour">Select Colour</string>
+    <string name="tooltip_select_start_date">Select start date</string>
+    <string name="tooltip_select_start_time">Select start time</string>
+    <string name="tooltip_select_end_date">Select end date</string>
+    <string name="tooltip_select_end_time">Select end time</string>
+
+    <string name="calendar_edit_forbidden">Changes NOT saved: you are not allowed to edit this event</string>
+    <string name="calendar_delete_forbidden">Event NOT deleted: you are not allowed to delete this event</string>
+    <string name="calendar_add_forbidden">Event NOT added: you are not allowed to add events to this calendar</string>
+
+    <string name="menstrual_flow">Recorded Flow</string>
+    <string name="menstrual_predicted_flow">Predicted Flow</string>
+    <string name="menstrual_fertile">Predicted Fertility Window</string>
+    <string name="menstrual_ovulation">Predicted Ovulation</string>
+
+    <string name="settings_category_account">Account settings</string>
+    <string name="settings_category_interface">Interface settings</string>
+    <string name="settings_title_num_historical">Historical dates</string>
+    <string name="settings_summary_pre_num_historical">Show</string>
+    <string name="settings_title_colour">Main Colour</string>
+    <string name="settings_title_historical_colour">Historical Dates</string>
+    <string name="settings_title_background_colour">Background Colour</string>
+    <string name="settings_title_default_tab">Default screen</string>
+    <string name="settings_title_top_bar_height">Top bar height</string>
+    <string name="settings_title_24_hour_time">Hour Format</string>
+    <string name="settings_title_deduplicate_events">De-duplicate events with the same name</string>
+
+    <string name="settings_category_menstrual">Menstrual Calendar</string>
+    <string name="settings_title_menstrual_enabled">Enable</string>
+    <string name="settings_title_menstrual_blood_image">Menstrual Icon</string>
+    <string name="settings_title_menstrual_ovulation">Predict ovulation</string>
+    <string name="settings_title_menstrual_fertility">Predict fertility window</string>
+    <string name="settings_title_menstrual_irregular">Ignore irregular/missing flows</string>
+    <string name="settings_summary_menstrual_irregular">Disable if you are 100%% accurate in reporting and/or wish to track irregular cycles</string>
+    <string name="settings_menstrual_help">Usage</string>
+    <string name="settings_menstrual_help_summary">Click on the dot/blood-drop (or press Space when a day is selected) to indicate if you had a flow on a given day. Long-press or right-click on the dot/blood-drop to bring up the menstrual calendar.</string>
+
+    <string name="settings_title_cloud_backup">Google Play backup</string>
+    <string name="settings_summary_cloud_backup">Back up interface settings and menstrual calendar for new devices</string>
+
+    <string name="settings_category_about">About</string>
+    <string name="settings_category_paper_copies">Support / Paper Copies</string>
+    <string name="settings_category_resources">Resources</string>
+    <string name="settings_category_contact_list">Radical Contacts</string>
+    <string name="settings_category_essays">Essays</string>
+    <string name="settings_category_privacy">Privacy Policy</string>
+
+    <string name="color_picker_default_title">Select a Colour</string>
+
+    <string name="error_event_not_synced_cannot_view">Please sync your calendar with the internet before viewing this event</string>
+    <string name="error_event_not_synced_cannot_edit">Please sync your calendar with the internet before editing this event</string>
+    <string name="error_event_not_synced_cannot_del">Please sync your calendar with the internet before deleting this event</string>
+
+    <string name="primary_calendar">Primary calendar</string>
+    <string name="lunar_event">Lunar Event</string>
+
+    <string name="about_title">ABOUT THE SLINGSHOT COLLECTIVE</string>
+    <string name="about_body">Slingshot has published an independent radical newspaper in Berkeley, California quarterly since 1988. We also annually publish the Slingshot Organizer, a radical calendar planner. We are an all-volunteer project of the Long Haul.
+
+To subscribe to the newspaper in the USA, send $4 for a 1-year subscription or $1 per issue to the mailing address listed below. You may also request back issues - almost all are available. Make checks or money orders payable to "Slingshot" or send well-concealed cash. For international orders, subscriptions, individual copies or back issues please send $3 per copy via airmail. Subscriptions are FREE to prisoners and low-income persons in the USA - just let us know if you are either.
+
+We also send out FREE packages of the paper if you will distribute them for free to other folks in your area. You can be an individual, Infoshop, Food Not Bombs chapter or other organization, or a bookstore, or whatever. Just send us your mailing info.
+
+Slingshot Newspaper is always on the lookout for writers, artists, editors, photographers, distributors and independent thinkers to help us create the paper and the Organizer.
+
+Contact
+Email: slingshotcollective@protonmail.com
+Website: slingshotcollective.org
+Snail Mail: PO Box 3051, Berkeley, CA 94703
+Visit Slingshot at Long Haul: 3124 Shattuck Avenue, Berkeley, CA 94705
+Phone: 510-540-0751
+Twitter: @slingshotnews
+Drop us a line if you would like to get involved!</string>
+
+    <string name="about_license_notice">Free &amp; Open-Source Software (GNU GPLv3+)
+Copyright (C) 2021–2026 Slingshot Collective. This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program comes with ABSOLUTELY NO WARRANTY.</string>
+    <string name="source_repo_url">https://github.com/slingshotorganizer/slingshotapp</string>
+    <string name="gpl_license_url">https://www.gnu.org/licenses/gpl-3.0.html</string>
+
+    <string name="paper_copies_title">Get a Paper Slingshot Organizer</string>
+    <string name="paper_copies_body">Want to support the Slingshot Collective? Visit the Long Haul Infoshop &amp; bookstore at 3124 Shattuck Avenue, Berkeley, CA 94705 (or check slingshotcollective.org / your local radical bookstore or infoshop) and pick up paper copies of the Slingshot Organizer and Slingshot Newspaper!</string>
+
+    <string name="contact_list_url">https://slingshotcollective.org/radical-contact-list/</string>
+    <string name="essays_url">https://slingshotcollective.org/the-essays-that-appear-in-the-slingshot-organizer/</string>
+    <string name="privacy_url">https://docs.google.com/document/d/1yYxAhMsCi-FfO6gl4N9rXqI1C7DaBRP8wBaIm1OZBIA/edit?usp=sharing</string>
+
+    <string name="privacy_policy_title">Slingshot Organizer Privacy Policy</string>
+    <string name="privacy_policy_body">The Slingshot Collective (hereafter "Slingshot") values your privacy, and the Slingshot Organizer Mobile Application (hereafter the "Application") was designed to protect your personal information. This document outlines exactly how the Application accesses and uses your personal information.
+
+In order to display and manage your personal schedule, the Application requests Android\'s Calendar permission (READ_CALENDAR and WRITE_CALENDAR). This allows the Application to read and write calendar accounts, calendars, and events managed by your device\'s built-in Android Calendar Provider (such as Google Calendar or any other calendar service synced on your device). You will be prompted to explicitly allow this access the first time you use the Application, and you may enable or disable individual calendar accounts and calendars at any time in Settings. Unlike version 1.x, the Application does not request the "Contacts" (GET_ACCOUNTS) permission and never accesses your contacts.
+
+Calendar events viewed, created, edited, or deleted in the Application are stored in your device\'s Android Calendar Provider, which synchronizes with your online calendar provider (such as Google Calendar) according to your device\'s system sync settings.
+
+By default, the "Google Play backup" option in Settings is enabled. When enabled, your interface settings and menstrual calendar events are backed up to Google Play using Android\'s standard system backup mechanisms so they can be restored automatically if you reinstall the Application or move to a new device; this backup data is never accessed by Slingshot or any third party. You may disable this option at any time in Settings. Disabling "Google Play backup" means your interface settings and menstrual calendar data remain strictly on your device (excluded from cloud backup and device transfer), though in the event of uninstallation or getting a new device, that data will not be transferred automatically.
+
+The Application does not request direct Internet access, collect analytics, track users, or send any information accessed or stored by the Application to Slingshot, other applications, or any third party.
+
+If you have any privacy-related questions or concerns regarding the Application or Slingshot, please contact us at: slingshotorganizer@gmail.com.</string>
+</resources>

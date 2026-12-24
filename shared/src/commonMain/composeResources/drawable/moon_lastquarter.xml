@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250.18729dp"
+    android:height="249.82076dp"
+    android:viewportWidth="250.18729"
+    android:viewportHeight="249.82076">
+
+    <group
+            android:translateX="-177.56637"
+            android:translateY="-198.65201">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M 284.11475,447.51806 c -15.83784,-2.28228 -35.45439,-9.85118
+-50.10141,-19.33126 -11.91135,-7.70945 -29.96586,-26.04802 -37.24037,-37.82629
+-20.6209,-33.3876 -24.81098,-73.00732 -11.60517,-109.73395 11.86745,-33.00453
+38.96675,-60.6239 72.44695,-73.83729 18.5907,-7.33706 45.14889,-10.06734
+65.45717,-6.72924 25.53168,4.19667 49.90425,16.8074 68.41577,35.39935
+37.63522,37.79872 47.02283,96.24119 23.12664,143.97462 -18.11643,36.18818
+-51.27305,60.73794 -91.38057,67.65985 -9.54118,1.64665 -29.15957,1.85939
+-39.11901,0.42421 z m 17.5,-124.03952 0,-102.14802 -8.75,0.62341 c
+-27.48976,1.95858 -54.67006,17.19682 -72.46116,40.62429 -6.30241,8.29906
+-14.05766,24.19569 -16.85458,34.54834 -3.07412,11.3787 -3.81219,34.06119
+-1.48244,45.55897 5.17092,25.51954 18.37805,46.83174 38.80494,62.61909
+14.77535,11.41944 37.96101,20.03215 54.49324,20.24244 l 6.25,0.0795 0,-102.14802
+z" />
+    </group>
+</vector>

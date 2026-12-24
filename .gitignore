@@ -1,0 +1,42 @@
+# Gradle & Build outputs
+.gradle/
+.kotlin/
+**/build/
+local.properties
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Android / Release artifacts, signing keys & local secrets
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+*play-uploader*.json
+*service-account*.json
+.env
+.env.*
+scripts/release_play_*.sh
+mapping.txt
+captures/
+.externalNativeBuild/
+.cxx/
+
+# macOS / iOS / Xcode
+.DS_Store
+iosApp/DerivedData/
+iosApp/*.xcworkspace/xcuserdata/
+iosApp/*.xcodeproj/xcuserdata/
+iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
+iosApp/Pods/
+
+# Local artwork extraction tools & raw SVG/PNG galleries (not published to Git)
+local_artwork/
+artwork_svgs/
+tools/

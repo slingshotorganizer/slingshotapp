@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250.18729dp"
+    android:height="249.82076dp"
+    android:viewportWidth="250.18729"
+    android:viewportHeight="249.82076">
+
+    <group
+            android:translateX="-177.56637"
+            android:translateY="-198.65201">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M 281.18383,446.98252 c -31.81176,-5.70641 -60.05508,-23.18239
+-79.14293,-48.97087 -28.4311,-38.4116 -32.42216,-90.03346 -10.24019,-132.45023
+18.30651,-35.00604 51.66688,-59.07922 90.80527,-65.52599 14.85515,-2.44691
+35.71754,-1.58155 49.93105,2.0711 13.54838,3.48171 25.12005,8.39879
+36.12881,15.35197 59.15535,37.36282 76.66133,113.28655 39.85977,172.87249
+-7.27451,11.77827 -25.32902,30.11684 -37.24037,37.82629 -15.2196,9.85068
+-34.08451,17.00964 -51.03574,19.36734 -10.49908,1.46029 -29.3621,1.19853
+-39.06567,-0.5421 z m 49,-24.86385 c 17.54413,-5.07045 30.02109,-12.24481
+43.16192,-24.81849 13.52623,-12.94245 22.27461,-27.38183 27.99307,-46.20314
+2.53353,-8.33866 2.73787,-10.32268 2.78081,-27 0.0549,-21.3154
+-1.49352,-28.73214 -9.39478,-45 -15.73943,-32.40584 -47.85604,-54.71922
+-82.29102,-57.17263 l -8.75,-0.62341 0,102.29604 0,102.29604 8.75,-0.58665 c
+4.8125,-0.32266 12.8,-1.75715 17.75,-3.18776 z" />
+    </group>
+</vector>

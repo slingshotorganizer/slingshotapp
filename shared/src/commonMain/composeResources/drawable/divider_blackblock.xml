@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100.000000dp"
+    android:height="5.216845dp"
+    android:viewportWidth="100.000000"
+    android:viewportHeight="5.216845">
+
+    <group
+            android:translateY="5.216845"
+            android:scaleX="0.006285"
+            android:scaleY="-0.006285">
+        <path
+            android:fillColor="#000000"
+            android:strokeWidth="1"
+            android:pathData="M12455 825 c-5 -2 -113 -9 -240 -15 -126 -5 -291 -15 -365 -21 -74 -6 -142 -11
+-150 -11 -8 0 -62 -4 -120 -9 -58 -5 -163 -13 -235 -19 -71 -5 -204 -17 -295 -25
+-91 -9 -190 -18 -220 -20 -30 -3 -77 -9 -105 -14 -27 -6 -120 -17 -205 -26 -85 -9
+-182 -20 -215 -25 -33 -5 -94 -11 -135 -15 -41 -3 -115 -10 -165 -16 -100 -10 -305
+-24 -590 -39 -104 -5 -244 -17 -310 -25 -476 -59 -769 -83 -1030 -85 -110 -1 -202
+-3 -205 -5 -5 -3 -152 -10 -440 -21 -80 -3 -208 -9 -285 -14 -259 -17 -1419 -59
+-1810 -66 -143 -3 -413 -9 -600 -13 -187 -5 -501 -9 -699 -10 -197 -1 -362 -3 -366
+-6 -3 -2 -83 -6 -176 -10 -269 -8 -634 -24 -824 -35 -96 -5 -256 -15 -355 -20 -99
+-6 -211 -13 -250 -17 -38 -4 -81 -7 -95 -6 -85 3 -230 2 -255 -2 -16 -2 -354 -7
+-750 -10 -733 -5 -905 -10 -905 -25 0 -5 -10 -10 -22 -12 -12 -2 -23 -10 -25 -18
+-4 -13 -3 -13 7 0 9 13 10 12 7 -5 -2 -11 -9 -19 -15 -17 -17 3 -15 -13 3 -28 12
+-10 15 -10 15 1 0 12 2 12 9 0 5 -8 16 -11 26 -8 10 5 14 3 9 -5 -5 -8 0 -9 16 -5
+13 3 30 1 37 -4 11 -10 220 -21 653 -34 91 -3 215 -8 275 -11 110 -5 486 -11 1410
+-20 270 -3 576 -7 680 -10 648 -15 1114 -18 1415 -9 85 2 250 7 365 10 116 3 289
+10 385 15 183 10 3598 25 4510 20 289 -2 586 -3 660 -2 74 1 401 2 725 3 588 2
+1417 13 1720 23 263 9 470 18 475 21 3 2 138 6 300 9 162 4 394 11 515 16 121 5
+294 9 385 9 195 1 523 9 668 17 l103 6 56 71 c32 40 74 90 94 112 35 38 81 94 157
+188 18 23 77 89 130 146 53 57 97 109 97 115 0 20 -133 23 -1035 22 -492 0 -1235 3
+-1650 6 -415 4 -759 5 -765 3z" />
+    </group>
+</vector>

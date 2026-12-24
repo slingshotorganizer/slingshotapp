@@ -1,0 +1,8 @@
+// Slingshot Organizer
+// Copyright (C) 2021-2026 Slingshot Collective
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+TEAM_ID=
+BUNDLE_ID=com.slingshot.planner.slingshotplanner
+APP_NAME=Slingshot Organizer
+APP_VERSION=2.0.0

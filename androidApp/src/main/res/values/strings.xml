@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Slingshot Organizer
+  Copyright (C) 2021-2026 Slingshot Collective
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="app_name">Slingshot Organizer</string>
+</resources>

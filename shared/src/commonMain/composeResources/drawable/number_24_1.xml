@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100.000000dp"
+    android:height="92.156863dp"
+    android:viewportWidth="100.000000"
+    android:viewportHeight="92.156863">
+
+    <group
+            android:translateY="92.156863"
+            android:scaleX="0.065359"
+            android:scaleY="-0.065359">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M1073 1383 c-23 -8 -83 -66 -83 -81 0 -8 -21 -36 -47 -62 -27 -26 -57 -63 -67 -81
+-11 -19 -31 -46 -46 -60 -14 -14 -38 -46 -53 -71 -14 -25 -50 -69 -79 -99 -29 -30
+-52 -58 -50 -63 2 -5 -11 -23 -27 -40 l-31 -32 17 -37 c10 -22 24 -37 34 -37 10 0
+21 -5 25 -11 10 -16 93 -3 116 18 15 14 23 15 38 5 12 -7 20 -8 22 -1 2 5 19 11 38
+12 19 2 45 8 57 15 12 6 48 15 81 18 l59 6 14 -61 c7 -34 16 -61 20 -61 4 0 6 -28
+6 -63 -1 -42 2 -61 9 -60 7 1 10 -5 7 -15 -2 -10 1 -38 7 -62 6 -25 12 -52 15 -62
+2 -9 10 -29 18 -45 8 -15 12 -34 10 -41 -3 -7 0 -19 7 -27 6 -7 10 -22 9 -32 -1
+-10 8 -51 20 -90 28 -90 67 -136 110 -131 36 4 74 48 64 74 -5 13 -3 16 10 11 22
+-8 21 -7 -11 88 -19 54 -34 83 -48 89 -32 14 -69 86 -44 86 6 0 10 -7 10 -16 0 -8
+5 -12 11 -8 11 7 10 16 -15 127 -9 38 -14 72 -11 77 3 4 -2 27 -10 50 -8 23 -15 55
+-15 71 0 15 -4 31 -10 34 -19 12 -12 93 10 115 11 11 24 20 29 20 5 0 9 14 9 31 -1
+21 -13 42 -40 69 -21 23 -38 49 -38 62 0 55 -13 98 -29 98 -13 0 -13 2 -2 9 10 7
+12 25 6 82 -9 89 -15 105 -52 145 -28 31 -57 44 -80 37z m-18 -336 c12 -79 7 -89
+-55 -103 -65 -15 -90 -17 -90 -6 0 5 21 30 46 58 26 27 53 59 61 72 22 32 31 27 38
+-21z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M256 1288 c-18 -18 -47 -44 -64 -58 -17 -14 -31 -30 -32 -36 0 -7 -7 -14 -15 -18
+-8 -3 -15 -12 -15 -21 0 -8 -4 -15 -9 -15 -5 0 -14 -13 -21 -30 -7 -16 -20 -39 -30
+-51 -11 -11 -16 -27 -14 -34 3 -7 -1 -24 -9 -37 -7 -13 -15 -41 -16 -63 -2 -22 -6
+-46 -11 -54 -11 -21 19 -87 47 -100 47 -22 98 -3 106 38 22 123 76 259 118 297 16
+14 18 14 30 -8 19 -35 15 -354 -5 -387 -9 -14 -16 -46 -22 -96 -8 -72 -36 -169 -67
+-235 -35 -77 -39 -87 -65 -168 -15 -48 -18 -70 -11 -96 19 -69 62 -82 187 -56 48
+10 126 23 175 30 48 7 87 16 87 20 0 4 12 10 28 13 50 12 57 21 41 59 -7 18 -22 41
+-34 50 -24 20 -101 49 -118 43 -7 -2 -42 -6 -79 -9 l-68 -7 0 30 c0 16 8 49 18 73
+11 24 22 71 26 105 8 74 24 125 42 136 10 6 11 14 4 33 -13 32 -13 34 3 34 19 0 45
+119 34 160 -6 26 -5 41 7 61 8 14 14 28 12 30 -2 2 -7 57 -10 121 -5 104 -9 122
+-33 160 -27 43 -105 99 -157 112 -21 5 -33 0 -60 -26z m221 -500 c-3 -8 -6 -5 -6 6
+-1 11 2 17 5 13 3 -3 4 -12 1 -19z" />
+    </group>
+</vector>

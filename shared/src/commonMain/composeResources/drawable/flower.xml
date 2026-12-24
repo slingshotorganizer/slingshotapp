@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2021 Slingshot Collective
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="650.35456dp"
+    android:height="661.6468dp"
+    android:viewportWidth="650.35456"
+    android:viewportHeight="661.6468">
+
+    <group
+            android:translateX="-69.503014"
+            android:translateY="-134.33484">
+        <path
+            android:fillColor="#000000"
+            android:fillAlpha="0.98999999"
+            android:strokeAlpha="0.98999999"
+            android:strokeWidth="4.69999981"
+            android:pathData="M 437.69141,134.34766 a 68.571426,176.42857 12.074085 0 0 -99.125,158.76562
+68.571426,176.42857 12.074085 0 0 -9.11719,71.35938 176.42857,68.571426
+30.074085 0 0 -69.08789,-49.74219 176.42857,68.571426 30.074085 0 0
+-187.039064,-29.07031 176.42857,68.571426 30.074085 0 0 118.314454,147.75195
+176.42857,68.571426 30.074085 0 0 93.64453,39.8418 68.571426,176.42857 48.074085
+0 0 -95.80469,64.13476 68.571426,176.42857 48.074085 0 0 -85.44726,168.90235
+68.571426,176.42857 48.074085 0 0 177.08203,-66.86524 68.571426,176.42857
+48.074085 0 0 67.13672,-77.23437 176.42857,68.571426 66.074085 0 0
+29.7207,97.95117 176.42857,68.571426 66.074085 0 0 134.23047,133.45898
+176.42857,68.571426 66.074085 0 0 -8.87305,-189.07617 176.42857,68.571426
+66.074085 0 0 -61.01367,-97.41797 68.571426,176.42857 84.074085 0 0
+108.99609,3.24024 68.571426,176.42857 84.074085 0 0 168.40625,-86.41993
+68.571426,176.42857 84.074085 0 0 -182.56445,-49.98828 68.571426,176.42857
+84.074085 0 0 -85.86328,18.03321 68.571426,176.42857 12.074085 0 0
+21.38867,-70.17188 68.571426,176.42857 12.074085 0 0 -30.14844,-186.86914
+68.571426,176.42857 12.074085 0 0 -4.83593,-0.58398 z" />
+    </group>
+</vector>
