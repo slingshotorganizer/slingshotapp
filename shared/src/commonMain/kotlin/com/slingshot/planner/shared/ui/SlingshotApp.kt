@@ -16,7 +16,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,8 +37,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
@@ -78,7 +75,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -113,12 +109,6 @@ import com.slingshot.planner.shared.generated.resources.drawer_open
 import com.slingshot.planner.shared.generated.resources.tooltip_add_event
 import com.slingshot.planner.shared.generated.resources.tooltip_day_view
 import com.slingshot.planner.shared.generated.resources.tooltip_month_view
-import com.slingshot.planner.shared.generated.resources.tooltip_next_day
-import com.slingshot.planner.shared.generated.resources.tooltip_next_month
-import com.slingshot.planner.shared.generated.resources.tooltip_next_week
-import com.slingshot.planner.shared.generated.resources.tooltip_prev_day
-import com.slingshot.planner.shared.generated.resources.tooltip_prev_month
-import com.slingshot.planner.shared.generated.resources.tooltip_prev_week
 import com.slingshot.planner.shared.generated.resources.tooltip_sync
 import com.slingshot.planner.shared.generated.resources.tooltip_today
 import com.slingshot.planner.shared.generated.resources.tooltip_week_view
@@ -187,6 +177,9 @@ fun SlingshotApp(
     val menstrualRecords by vm.menstrualRecords.collectAsState()
     val accounts by vm.accounts.collectAsState()
     val calendarsByAccount by vm.calendarsByAccount.collectAsState()
+    val removableAccounts by vm.removableAccounts.collectAsState()
+    val systemCalendarPermissionActionLabel by vm.systemCalendarPermissionActionLabel.collectAsState()
+    val showDesktopGoogleReadOnlyNotice by vm.showDesktopGoogleReadOnlyNotice.collectAsState()
     val isSyncing by vm.isSyncing.collectAsState()
     val assetsReady by vm.assetsReady.collectAsState()
 
@@ -672,7 +665,16 @@ fun SlingshotApp(
                                 coroutineScope.launch { drawerState.close() }
                                 menstrualDialogEpochDays = currentDate.toEpochDays()
                             },
-                            onOpenExternalUrl = vm::openExternalUrl
+                            onOpenExternalUrl = vm::openExternalUrl,
+                            supportsExternalCalDavAndIcs = vm.supportsExternalCalDavAndIcs,
+                            removableAccounts = removableAccounts,
+                            systemCalendarPermissionActionLabel = systemCalendarPermissionActionLabel,
+                            onConnectCalDavAccount = vm::connectCalDavAccount,
+                            onAddIcsSubscription = vm::addIcsSubscription,
+                            onRemoveAccount = vm::removeAccount,
+                            onImportIcsClick = vm::promptImportIcs,
+                            onExportIcsClick = vm::promptExportIcs,
+                            onSystemCalendarPermissionAction = vm::performSystemCalendarPermissionAction
                         )
                     }
                 }
@@ -741,12 +743,11 @@ fun SlingshotApp(
                                 Spacer(Modifier.height(progressHeight))
                             }
 
-                            // 3. Hand-drawn Month Artwork + Prev/Today/Next + Month / Week / Day Switcher Row
+                            // 3. Hand-drawn Month Artwork + Today / Month / Week / Day Switcher Row
                             SlingshotArtisticSwitcherHeader(
                                 currentDate = currentDate,
                                 activeTab = activeCalendarTab,
                                 topBarHeight = settings.topBarHeight,
-                                onStepPeriod = { delta -> stepActivePeriod(delta) },
                                 onTodayClick = {
                                     focusedItem = null
                                     vm.jumpToToday()
@@ -988,6 +989,7 @@ fun SlingshotApp(
                                         defaultAccountAndCalendar = vm.bestDefaultAccountAndCalendar(),
                                         is24HourTime = settings.is24HourTime,
                                         isMultiPane = isMultiPane,
+                                        showDesktopGoogleReadOnlyNotice = showDesktopGoogleReadOnlyNotice,
                                         onSave = { newEvent ->
                                             vm.addEvent(newEvent)
                                             if (backStack.lastOrNull() == key && backStack.size > 1) {
@@ -1187,14 +1189,13 @@ private fun SlingshotTopActionBar(
  * Slingshot's iconic top header row (`activity_slingshot.xml`):
  * - Left: Hand-drawn Month artwork (`month_<name>_*.xml`) tinted in Main Colour
  * - Optional hand-drawn Year artwork if any `year_<yyyy>_*.xml` vector drawable is added
- * - Right controls: (Prev / Today / Next on medium+ widths), Month (`icon_month`), Week (`icon_week`), Day (`icon_day`)
+ * - Right icons: Today (`icon_today`), Month (`icon_month`), Week (`icon_week`), Day (`icon_day`)
  */
 @Composable
 private fun SlingshotArtisticSwitcherHeader(
     currentDate: SimpleDate,
     activeTab: CalendarTab,
     topBarHeight: TopBarHeight,
-    onStepPeriod: (Int) -> Unit,
     onTodayClick: () -> Unit,
     onTabSelect: (CalendarTab) -> Unit
 ) {
@@ -1236,180 +1237,97 @@ private fun SlingshotArtisticSwitcherHeader(
         TopBarHeight.NORMAL -> 26.dp
         TopBarHeight.COMPACT -> 20.dp
     }
-    val arrowButtonWidth = when (topBarHeight) {
-        TopBarHeight.LARGE -> 36.dp
-        TopBarHeight.NORMAL -> 32.dp
-        TopBarHeight.COMPACT -> 26.dp
-    }
-    val arrowIconSize = when (topBarHeight) {
-        TopBarHeight.LARGE -> 28.dp
-        TopBarHeight.NORMAL -> 24.dp
-        TopBarHeight.COMPACT -> 18.dp
-    }
 
-    val prevTooltip = when (activeTab) {
-        CalendarTab.MONTH -> stringResource(Res.string.tooltip_prev_month)
-        CalendarTab.WEEK -> stringResource(Res.string.tooltip_prev_week)
-        CalendarTab.DAY -> stringResource(Res.string.tooltip_prev_day)
-    }
-    val nextTooltip = when (activeTab) {
-        CalendarTab.MONTH -> stringResource(Res.string.tooltip_next_month)
-        CalendarTab.WEEK -> stringResource(Res.string.tooltip_next_week)
-        CalendarTab.DAY -> stringResource(Res.string.tooltip_next_day)
-    }
-
-    BoxWithConstraints(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .height(rowHeight)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
-        val showStepArrows = maxWidth >= 460.dp
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-        ) {
-            // Left: Hand-drawn Month artwork scaling cleanly with the configured TopBarHeight
-            val monthHeaderTooltip = "${currentDate.monthNameTitle} ${currentDate.year}"
-            SlingshotTooltipBox(
-                tooltip = monthHeaderTooltip,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(2.dp)
-            ) {
-                Box(
-                    contentAlignment = Alignment.CenterStart,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    TintedVectorImage(
-                        resource = monthDrawable,
-                        tint = colors.mainColor,
-                        contentDescription = monthHeaderTooltip,
-                        alignment = Alignment.CenterStart,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
-
-            if (yearDrawable != null) {
-                TintedVectorImage(
-                    resource = yearDrawable,
-                    tint = colors.mainColor,
-                    contentDescription = currentDate.year.toString(),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(yearHeight).padding(horizontal = 4.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            if (showStepArrows) {
-                HeaderStepArrowButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    tooltip = prevTooltip,
-                    tint = colors.mainColor,
-                    buttonWidth = arrowButtonWidth,
-                    buttonHeight = buttonHeight,
-                    iconSize = arrowIconSize,
-                    onClick = { onStepPeriod(-1) }
-                )
-            }
-
-            // Today Button
-            HeaderVectorButton(
-                resource = ArtworkCatalog.iconToday,
-                tooltip = stringResource(Res.string.tooltip_today),
-                isSelected = false,
-                tint = colors.mainColor,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconHeight = iconHeight,
-                indicatorWidth = indicatorWidth,
-                onClick = onTodayClick
-            )
-
-            if (showStepArrows) {
-                HeaderStepArrowButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    tooltip = nextTooltip,
-                    tint = colors.mainColor,
-                    buttonWidth = arrowButtonWidth,
-                    buttonHeight = buttonHeight,
-                    iconSize = arrowIconSize,
-                    onClick = { onStepPeriod(+1) }
-                )
-            }
-
-            Spacer(modifier = Modifier.width(if (topBarHeight == TopBarHeight.COMPACT) 4.dp else 8.dp))
-
-            // Month / Week / Day View Switcher Buttons
-            HeaderVectorButton(
-                resource = ArtworkCatalog.iconMonth,
-                tooltip = stringResource(Res.string.tooltip_month_view),
-                isSelected = activeTab == CalendarTab.MONTH,
-                tint = colors.mainColor,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconHeight = iconHeight,
-                indicatorWidth = indicatorWidth,
-                onClick = { onTabSelect(CalendarTab.MONTH) }
-            )
-            HeaderVectorButton(
-                resource = ArtworkCatalog.iconWeek,
-                tooltip = stringResource(Res.string.tooltip_week_view),
-                isSelected = activeTab == CalendarTab.WEEK,
-                tint = colors.mainColor,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconHeight = iconHeight,
-                indicatorWidth = indicatorWidth,
-                onClick = { onTabSelect(CalendarTab.WEEK) }
-            )
-            HeaderVectorButton(
-                resource = ArtworkCatalog.iconDay,
-                tooltip = stringResource(Res.string.tooltip_day_view),
-                isSelected = activeTab == CalendarTab.DAY,
-                tint = colors.mainColor,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconHeight = iconHeight,
-                indicatorWidth = indicatorWidth,
-                onClick = { onTabSelect(CalendarTab.DAY) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun HeaderStepArrowButton(
-    icon: ImageVector,
-    tooltip: String,
-    tint: Color,
-    buttonWidth: Dp,
-    buttonHeight: Dp,
-    iconSize: Dp,
-    onClick: () -> Unit
-) {
-    SlingshotTooltipBox(tooltip = tooltip) {
+        // Left: Hand-drawn Month artwork scaling cleanly with the configured TopBarHeight
+        val monthHeaderTooltip = "${currentDate.monthNameTitle} ${currentDate.year}"
         Box(
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.CenterStart,
             modifier = Modifier
-                .size(width = buttonWidth, height = buttonHeight)
-                .handCursor()
-                .clickable(role = Role.Button, onClick = onClick)
+                .weight(1f)
+                .fillMaxHeight()
+                .padding(2.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = tooltip,
-                tint = tint,
-                modifier = Modifier.size(iconSize)
+            SlingshotTooltipBox(tooltip = monthHeaderTooltip) {
+                TintedVectorImage(
+                    resource = monthDrawable,
+                    tint = colors.mainColor,
+                    contentDescription = monthHeaderTooltip,
+                    alignment = Alignment.CenterStart,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxHeight()
+                )
+            }
+        }
+
+        if (yearDrawable != null) {
+            TintedVectorImage(
+                resource = yearDrawable,
+                tint = colors.mainColor,
+                contentDescription = currentDate.year.toString(),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.height(yearHeight).padding(horizontal = 4.dp)
             )
         }
+
+        Spacer(modifier = Modifier.width(4.dp))
+
+        // Today Button
+        HeaderVectorButton(
+            resource = ArtworkCatalog.iconToday,
+            tooltip = stringResource(Res.string.tooltip_today),
+            isSelected = false,
+            tint = colors.mainColor,
+            buttonWidth = buttonWidth,
+            buttonHeight = buttonHeight,
+            iconHeight = iconHeight,
+            indicatorWidth = indicatorWidth,
+            onClick = onTodayClick
+        )
+
+        Spacer(modifier = Modifier.width(if (topBarHeight == TopBarHeight.COMPACT) 4.dp else 8.dp))
+
+        // Month / Week / Day View Switcher Buttons
+        HeaderVectorButton(
+            resource = ArtworkCatalog.iconMonth,
+            tooltip = stringResource(Res.string.tooltip_month_view),
+            isSelected = activeTab == CalendarTab.MONTH,
+            tint = colors.mainColor,
+            buttonWidth = buttonWidth,
+            buttonHeight = buttonHeight,
+            iconHeight = iconHeight,
+            indicatorWidth = indicatorWidth,
+            onClick = { onTabSelect(CalendarTab.MONTH) }
+        )
+        HeaderVectorButton(
+            resource = ArtworkCatalog.iconWeek,
+            tooltip = stringResource(Res.string.tooltip_week_view),
+            isSelected = activeTab == CalendarTab.WEEK,
+            tint = colors.mainColor,
+            buttonWidth = buttonWidth,
+            buttonHeight = buttonHeight,
+            iconHeight = iconHeight,
+            indicatorWidth = indicatorWidth,
+            onClick = { onTabSelect(CalendarTab.WEEK) }
+        )
+        HeaderVectorButton(
+            resource = ArtworkCatalog.iconDay,
+            tooltip = stringResource(Res.string.tooltip_day_view),
+            isSelected = activeTab == CalendarTab.DAY,
+            tint = colors.mainColor,
+            buttonWidth = buttonWidth,
+            buttonHeight = buttonHeight,
+            iconHeight = iconHeight,
+            indicatorWidth = indicatorWidth,
+            onClick = { onTabSelect(CalendarTab.DAY) }
+        )
     }
 }
 

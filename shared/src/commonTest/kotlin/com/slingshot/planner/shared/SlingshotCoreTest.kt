@@ -9,6 +9,7 @@ package com.slingshot.planner.shared
 import com.slingshot.planner.shared.data.ColourPalette
 import com.slingshot.planner.shared.data.EventsQueryEngine
 import com.slingshot.planner.shared.data.HistoricalEventsRepository
+import com.slingshot.planner.shared.data.ICalendarCalDavCodec
 import com.slingshot.planner.shared.data.LegacyV1MigrationParser
 import com.slingshot.planner.shared.data.MenstrualTrackerEngine
 import com.slingshot.planner.shared.data.MovableHolidaysEngine
@@ -441,5 +442,166 @@ class SlingshotCoreTest {
         // Wraps back to first event day in month
         assertEquals(dec5, CalendarKeyboardNavigator.stepMonthEventDay(dec24, events, { null }, forward = true))
         assertEquals(dec24, CalendarKeyboardNavigator.stepMonthEventDay(dec5, events, { null }, forward = false))
+    }
+
+    @Test
+    fun iCalendarRfc5545ParserSerializerRecurrenceAndExDateRoundTrip() {
+        val sampleIcs = """
+            BEGIN:VCALENDAR
+            VERSION:2.0
+            X-WR-CALNAME:Long Haul Infoshop
+            X-APPLE-CALENDAR-COLOR:#51B749FF
+            BEGIN:VTIMEZONE
+            TZID:Custom/Berkeley
+            BEGIN:STANDARD
+            TZOFFSETTO:-0800
+            END:STANDARD
+            END:VTIMEZONE
+            BEGIN:VEVENT
+            UID:allday-bookfair-2026
+            DTSTART;VALUE=DATE:20261224
+            DTEND;VALUE=DATE:20261225
+            SUMMARY:Anarchist Bookfair\, Winter
+            DESCRIPTION:Bring zines\nand tables
+            LOCATION:3124 Shattuck Ave
+            END:VEVENT
+            BEGIN:VEVENT
+            UID:weekly-shift-2026
+            DTSTART;TZID="Custom/Berkeley":20261201T100000
+            DTEND;TZID="Custom/Berkeley":20261201T120000
+            RRULE:FREQ=WEEKLY;COUNT=4
+            EXDATE;TZID="Custom/Berkeley":20261208T100000
+            SUMMARY:Collective Shift
+            BEGIN:VALARM
+            ACTION:DISPLAY
+            TRIGGER:-PT30M
+            END:VALARM
+            END:VEVENT
+            BEGIN:VEVENT
+            UID:weekly-shift-2026
+            RECURRENCE-ID;TZID="Custom/Berkeley":20261215T100000
+            DTSTART;TZID="Custom/Berkeley":20261215T140000
+            DTEND;TZID="Custom/Berkeley":20261215T160000
+            SUMMARY:Collective Shift (Moved to Afternoon)
+            END:VEVENT
+            END:VCALENDAR
+        """.trimIndent()
+
+        val parsed = ICalendarCalDavCodec.parseIcsCalendar(
+            icsText = sampleIcs,
+            accountName = "Infoshop",
+            calendarId = "cal1",
+            windowStartDate = SimpleDate(2026, 1, 1),
+            windowEndDate = SimpleDate(2027, 1, 31)
+        )
+
+        assertEquals("Long Haul Infoshop", parsed.calendarName)
+        assertEquals("10", parsed.calendarColorId) // #51B749 matches swatch 10
+
+        // 1 all-day event + (4 weekly occurrences - 1 EXDATE) = 4 total events
+        assertEquals(4, parsed.events.size)
+
+        val allday = parsed.events.first { it.id == "allday-bookfair-2026" }
+        assertTrue(allday.isAllDay)
+        assertEquals("Anarchist Bookfair, Winter", allday.summary)
+        assertTrue(allday.description.contains("Bring zines\nand tables"))
+        assertTrue(allday.description.contains("3124 Shattuck Ave"))
+        // Exclusive DTEND 20261225 must span 1 day (2026-12-24), not 2
+        assertEquals(1, EventsQueryEngine.calculateSpanDays(allday.startEpochMs, allday.endEpochMs, isAllDay = true))
+
+        val shifts = parsed.events.filter { it.recurringEventId == "weekly-shift-2026" }
+        assertEquals(3, shifts.size)
+        assertEquals(30, shifts.first().reminderMinutes)
+        assertTrue(shifts.any { it.summary == "Collective Shift (Moved to Afternoon)" })
+
+        // Test single-occurrence EXDATE injection + serialization round-trip
+        val masterShift = shifts.first()
+        val serializedMaster = ICalendarCalDavCodec.serializeSingleEventToIcs(masterShift, uid = "series-99")
+        val thirdOccurrenceStart = shifts.last().startEpochMs
+        val withExDate = ICalendarCalDavCodec.appendExDateToIcs(
+            existingRawIcs = serializedMaster,
+            masterEvent = masterShift,
+            uid = "series-99",
+            excludedOccurrenceStartMs = thirdOccurrenceStart
+        )
+        assertTrue(withExDate.contains("EXDATE"))
+
+        // Normalize webcal:// URL
+        assertEquals(
+            "https://example.org/cal.ics",
+            ICalendarCalDavCodec.normalizeIcsSubscriptionUrl("webcal://example.org/cal.ics")
+        )
+    }
+
+    @Test
+    fun calDavMultistatusXmlParsesCalendarsPrivilegesAndCalendarData() {
+        val calendarListXml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav" xmlns:ic="http://apple.com/ns/ical/">
+              <d:response>
+                <d:href>/remote.php/dav/calendars/alice/personal/</d:href>
+                <d:propstat>
+                  <d:prop>
+                    <d:displayname>Alice &amp; Co.</d:displayname>
+                    <d:resourcetype><d:collection/><cal:calendar/></d:resourcetype>
+                    <cal:supported-calendar-component-set>
+                      <cal:comp name="VEVENT"/>
+                    </cal:supported-calendar-component-set>
+                    <d:current-user-privilege-set>
+                      <d:privilege><d:read/></d:privilege>
+                      <d:privilege><d:write/></d:privilege>
+                    </d:current-user-privilege-set>
+                    <ic:calendar-color>#DC2127FF</ic:calendar-color>
+                  </d:prop>
+                  <d:status>HTTP/1.1 200 OK</d:status>
+                </d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/calendars/alice/holidays/</d:href>
+                <d:propstat>
+                  <d:prop>
+                    <d:displayname>Read-Only Holidays</d:displayname>
+                    <d:resourcetype><d:collection/><cal:calendar/></d:resourcetype>
+                    <d:current-user-privilege-set>
+                      <d:privilege><d:read/></d:privilege>
+                    </d:current-user-privilege-set>
+                  </d:prop>
+                  <d:status>HTTP/1.1 200 OK</d:status>
+                </d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/calendars/alice/inbox/</d:href>
+                <d:propstat>
+                  <d:prop>
+                    <d:resourcetype><d:collection/><cal:schedule-inbox/></d:resourcetype>
+                  </d:prop>
+                  <d:status>HTTP/1.1 200 OK</d:status>
+                </d:propstat>
+              </d:response>
+            </d:multistatus>
+        """.trimIndent()
+
+        val parsed = ICalendarCalDavCodec.parseMultistatusXml(calendarListXml)
+        assertEquals(3, parsed.size)
+
+        val personal = parsed[0]
+        assertTrue(personal.isCalendar)
+        assertFalse(personal.isScheduleBoxOrProxy)
+        assertTrue(personal.supportsVEvent)
+        assertTrue(personal.canWrite)
+        assertEquals("Alice & Co.", personal.displayName)
+        assertEquals("#DC2127FF", personal.calendarColorHex)
+        assertEquals(
+            "https://cloud.example.org/remote.php/dav/calendars/alice/personal/",
+            ICalendarCalDavCodec.resolveHref("https://cloud.example.org/remote.php/dav/", personal.href)
+        )
+
+        val holidays = parsed[1]
+        assertTrue(holidays.isCalendar)
+        assertFalse(holidays.canWrite)
+
+        val inbox = parsed[2]
+        assertFalse(inbox.isCalendar)
+        assertTrue(inbox.isScheduleBoxOrProxy)
     }
 }

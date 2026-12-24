@@ -8,6 +8,7 @@ package com.slingshot.planner.shared.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -120,24 +121,28 @@ fun SlingshotTooltipBox(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    if (tooltip.isBlank()) {
-        content()
-        return
+    // Wrap in an outer Box(modifier) so parent-data modifiers (e.g. RowScope.weight,
+    // BoxScope.align) apply directly to the parent layout rather than getting swallowed
+    // inside Material 3 BasicTooltipBox's unweighted outer Box.
+    Box(modifier = modifier) {
+        if (tooltip.isBlank()) {
+            content()
+        } else {
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                    positioning = TooltipAnchorPosition.Above
+                ),
+                tooltip = {
+                    PlainTooltip {
+                        Text(tooltip)
+                    }
+                },
+                state = rememberTooltipState(),
+                focusable = false,
+                content = content
+            )
+        }
     }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-            positioning = TooltipAnchorPosition.Above
-        ),
-        tooltip = {
-            PlainTooltip {
-                Text(tooltip)
-            }
-        },
-        state = rememberTooltipState(),
-        focusable = false,
-        modifier = modifier,
-        content = content
-    )
 }
 
 /**

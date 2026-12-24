@@ -103,6 +103,94 @@ object ColourPalette {
     }
 
     /**
+     * Maps any external ARGB color (e.g. from iOS EventKit `CGColor` or CalDAV `calendar-color`)
+     * to the nearest Slingshot/Google event swatch ID (`"0"`..`"11"`).
+     */
+    fun nearestEventColorId(colorArgb: Int): String {
+        val exact = CalendarEventColors.indexOfFirst { (it and 0x00FFFFFF) == (colorArgb and 0x00FFFFFF) }
+        if (exact >= 0) return exact.toString()
+
+        val r = (colorArgb shr 16) and 0xFF
+        val g = (colorArgb shr 8) and 0xFF
+        val b = colorArgb and 0xFF
+
+        var bestIdx = 0
+        var bestDist = Int.MAX_VALUE
+        CalendarEventColors.forEachIndexed { idx, candidate ->
+            val cr = (candidate shr 16) and 0xFF
+            val cg = (candidate shr 8) and 0xFF
+            val cb = candidate and 0xFF
+            val dr = r - cr
+            val dg = g - cg
+            val db = b - cb
+            val dist = dr * dr + dg * dg + db * db
+            if (dist < bestDist) {
+                bestDist = dist
+                bestIdx = idx
+            }
+        }
+        return bestIdx.toString()
+    }
+
+    /**
+     * Parses `#RRGGBB`, `#RRGGBBAA` (Apple/CalDAV hex format), or basic CSS3 color names into ARGB,
+     * returning `null` if unrecognized.
+     */
+    fun parseHexOrCssColor(raw: String?): Int? {
+        val cleaned = raw?.trim()?.lowercase() ?: return null
+        if (cleaned.isEmpty()) return null
+        if (cleaned.startsWith("#")) {
+            val hex = cleaned.removePrefix("#")
+            return when (hex.length) {
+                6 -> hex.toLongOrNull(16)?.let { (0xFF000000L or it).toInt() }
+                8 -> {
+                    // CalDAV `ic:calendar-color` uses #RRGGBBAA
+                    val rgb = hex.substring(0, 6).toLongOrNull(16) ?: return null
+                    (0xFF000000L or rgb).toInt()
+                }
+                3 -> {
+                    val r = hex[0].digitToIntOrNull(16) ?: return null
+                    val g = hex[1].digitToIntOrNull(16) ?: return null
+                    val b = hex[2].digitToIntOrNull(16) ?: return null
+                    (0xFF shl 24) or ((r * 17) shl 16) or ((g * 17) shl 8) or (b * 17)
+                }
+                else -> null
+            }
+        }
+        return cssNamedColors[cleaned]
+    }
+
+    private val cssNamedColors: Map<String, Int> = mapOf(
+        "crimson" to 0xFFDC143C.toInt(),
+        "red" to 0xFFDC2127.toInt(),
+        "darkred" to 0xFF6D0101.toInt(),
+        "maroon" to 0xFF6D0101.toInt(),
+        "tomato" to 0xFFFF887C.toInt(),
+        "salmon" to 0xFFFF887C.toInt(),
+        "coral" to 0xFFFF887C.toInt(),
+        "orange" to 0xFFFFB878.toInt(),
+        "darkorange" to 0xFFFF8800.toInt(),
+        "gold" to 0xFFFBD75B.toInt(),
+        "yellow" to 0xFFFBD75B.toInt(),
+        "green" to 0xFF51B749.toInt(),
+        "forestgreen" to 0xFF51B749.toInt(),
+        "lightgreen" to 0xFF7AE7BF.toInt(),
+        "aquamarine" to 0xFF7AE7BF.toInt(),
+        "teal" to 0xFF46D6DB.toInt(),
+        "cyan" to 0xFF46D6DB.toInt(),
+        "turquoise" to 0xFF46D6DB.toInt(),
+        "blue" to 0xFF5484ED.toInt(),
+        "royalblue" to 0xFF5484ED.toInt(),
+        "cornflowerblue" to 0xFFA4BDFC.toInt(),
+        "lightblue" to 0xFFA4BDFC.toInt(),
+        "purple" to 0xFFDBADFF.toInt(),
+        "violet" to 0xFFDBADFF.toInt(),
+        "lavender" to 0xFFDBADFF.toInt(),
+        "gray" to 0xFFE1E1E1.toInt(),
+        "grey" to 0xFFE1E1E1.toInt()
+    )
+
+    /**
      * Exact multiplatform port of ColourUtil.getHighlight(foreground, background) using HSV:
      * Highlights "today" subtly relative to the user's Main Colour and Background Colour.
      */

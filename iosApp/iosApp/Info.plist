@@ -25,6 +25,12 @@
     <string>16</string>
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Slingshot Organizer reads and updates your calendar events across your configured iOS calendar accounts (such as Google Calendar, iCloud, and CalDAV).</string>
+    <key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+    <string>Slingshot Organizer adds events to your selected calendar.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Slingshot Organizer displays and manages your calendar events across your configured calendar accounts.</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>

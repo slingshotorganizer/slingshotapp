@@ -22,6 +22,8 @@ import com.slingshot.planner.shared.model.MenstrualRecord
 import com.slingshot.planner.shared.model.MenstrualStats
 import com.slingshot.planner.shared.model.SimpleDate
 import com.slingshot.planner.shared.model.SlingshotSettings
+import com.slingshot.planner.shared.platform.CalDavAccountInput
+import com.slingshot.planner.shared.platform.IcsSubscriptionInput
 import com.slingshot.planner.shared.platform.PlatformEnvironment
 import com.slingshot.planner.shared.platform.PlatformTime
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +71,12 @@ class SlingshotViewModel(
     val calendarsByAccount: StateFlow<Map<String, List<CalendarEntry>>> =
         environment.calendarService.calendarsByAccount
     val isSyncing: StateFlow<Boolean> = environment.calendarService.isSyncing
+    val supportsExternalCalDavAndIcs: Boolean = environment.calendarService.supportsExternalCalDavAndIcs
+    val removableAccounts: StateFlow<Set<String>> = environment.calendarService.removableAccounts
+    val systemCalendarPermissionActionLabel: StateFlow<String?> =
+        environment.calendarService.systemCalendarPermissionActionLabel
+    val showDesktopGoogleReadOnlyNotice: StateFlow<Boolean> =
+        environment.calendarService.showDesktopGoogleReadOnlyNotice
 
     val rawEvents: StateFlow<List<CalendarEvent>> = environment.calendarService.events
 
@@ -238,6 +246,32 @@ class SlingshotViewModel(
 
     fun deleteEvent(event: CalendarEvent, deleteAllRecurring: Boolean) {
         environment.calendarService.deleteEvent(event, deleteAllRecurring)
+    }
+
+    suspend fun connectCalDavAccount(input: CalDavAccountInput): Result<String> =
+        environment.calendarService.connectCalDavAccount(input)
+
+    suspend fun addIcsSubscription(input: IcsSubscriptionInput): Result<String> =
+        environment.calendarService.addIcsSubscription(input)
+
+    fun removeAccount(accountName: String) {
+        environment.calendarService.removeAccount(accountName)
+    }
+
+    fun promptImportIcs() {
+        val target = bestDefaultAccountAndCalendar()
+        environment.calendarService.promptImportIcs(
+            targetAccountName = target?.first.orEmpty(),
+            targetCalendarId = target?.second?.id.orEmpty()
+        )
+    }
+
+    fun promptExportIcs() {
+        environment.calendarService.promptExportIcs(rawEvents.value)
+    }
+
+    fun performSystemCalendarPermissionAction() {
+        environment.calendarService.performSystemCalendarPermissionAction()
     }
 
     fun openExternalUrl(url: String) {

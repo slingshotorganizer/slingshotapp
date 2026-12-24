@@ -149,10 +149,10 @@ object LegacyV1MigrationParser {
         for (account in legacyAccounts) {
             val rawList = allPrefs[account + LEGACY_CALENDAR_LIST_SUFFIX] as? String
             for ((calId, _) in parseLegacyCalendarListEntries(rawList)) {
-                calendarToAccount.putIfAbsent(calId, account)
+                calendarToAccount.getOrPut(calId) { account }
             }
             // Primary calendar ID in Google Calendar is typically the account email itself
-            calendarToAccount.putIfAbsent(account, account)
+            calendarToAccount.getOrPut(account) { account }
         }
         // Also infer calendarId -> accountName from `settings_calendar_<account>_<calendarId>` keys
         for (key in allPrefs.keys) {
@@ -162,7 +162,7 @@ object LegacyV1MigrationParser {
             if (matchedAccount != null) {
                 val calId = rest.removePrefix("${matchedAccount}_").trim()
                 if (calId.isNotBlank()) {
-                    calendarToAccount.putIfAbsent(calId, matchedAccount)
+                    calendarToAccount.getOrPut(calId) { matchedAccount }
                 }
             }
         }
@@ -200,7 +200,7 @@ object LegacyV1MigrationParser {
                     calendarId = key,
                     evObj = evObj
                 ) ?: continue
-                extractedByFingerprint.putIfAbsent(eventMigrationFingerprint(parsed), parsed)
+                extractedByFingerprint.getOrPut(eventMigrationFingerprint(parsed)) { parsed }
             }
         }
 
@@ -231,7 +231,7 @@ object LegacyV1MigrationParser {
                         calendarId = calId,
                         evObj = evObj
                     ) ?: continue
-                    extractedByFingerprint.putIfAbsent(eventMigrationFingerprint(parsed), parsed)
+                    extractedByFingerprint.getOrPut(eventMigrationFingerprint(parsed)) { parsed }
                 }
             }
         }

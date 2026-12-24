@@ -31,6 +31,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,6 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,9 +93,13 @@ import com.slingshot.planner.shared.model.CalendarEntry
 import com.slingshot.planner.shared.model.CalendarTab
 import com.slingshot.planner.shared.model.SlingshotSettings
 import com.slingshot.planner.shared.model.TopBarHeight
+import com.slingshot.planner.shared.platform.CalDavAccountInput
+import com.slingshot.planner.shared.platform.IcsSubscriptionInput
 import com.slingshot.planner.shared.ui.components.AboutSlingshotDialog
+import com.slingshot.planner.shared.ui.components.CalDavAccountConnectDialog
 import com.slingshot.planner.shared.ui.components.ColorSwatchPickerDialog
 import com.slingshot.planner.shared.ui.components.HistoricalCountPickerDialog
+import com.slingshot.planner.shared.ui.components.IcsSubscriptionConnectDialog
 import com.slingshot.planner.shared.ui.components.ListOptionPickerDialog
 import com.slingshot.planner.shared.ui.components.LongHaulPaperCopiesDialog
 import com.slingshot.planner.shared.ui.components.PrivacyPolicyDialog
@@ -124,6 +131,15 @@ fun SettingsDrawerContent(
     onConnectAccountClick: (() -> Unit)?,
     onOpenMenstrualCalendar: () -> Unit,
     onOpenExternalUrl: (String) -> Unit,
+    supportsExternalCalDavAndIcs: Boolean = false,
+    removableAccounts: Set<String> = emptySet(),
+    systemCalendarPermissionActionLabel: String? = null,
+    onConnectCalDavAccount: (suspend (CalDavAccountInput) -> Result<String>)? = null,
+    onAddIcsSubscription: (suspend (IcsSubscriptionInput) -> Result<String>)? = null,
+    onRemoveAccount: ((String) -> Unit)? = null,
+    onImportIcsClick: (() -> Unit)? = null,
+    onExportIcsClick: (() -> Unit)? = null,
+    onSystemCalendarPermissionAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -139,6 +155,9 @@ fun SettingsDrawerContent(
     var showAboutDialog by rememberSaveable { mutableStateOf(false) }
     var showPaperCopiesDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
+    var showCalDavConnectDialog by rememberSaveable { mutableStateOf(false) }
+    var showIcsSubscribeDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingRemoveAccountName by rememberSaveable { mutableStateOf<String?>(null) }
 
     val contactListUrl = stringResource(Res.string.contact_list_url)
     val essaysUrl = stringResource(Res.string.essays_url)
@@ -208,6 +227,18 @@ fun SettingsDrawerContent(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                     )
 
+                    if (systemCalendarPermissionActionLabel != null && onSystemCalendarPermissionAction != null) {
+                        OutlinedButton(
+                            onClick = onSystemCalendarPermissionAction,
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .fillMaxWidth()
+                                .handCursor()
+                        ) {
+                            Text(systemCalendarPermissionActionLabel, fontSize = 12.sp, color = Color.Black)
+                        }
+                    }
+
                     if (accounts.isEmpty() && onConnectAccountClick != null) {
                         OutlinedButton(
                             onClick = onConnectAccountClick,
@@ -220,17 +251,24 @@ fun SettingsDrawerContent(
                         }
                     } else {
                         accounts.forEach { account ->
+                            val isRemovable = account.name in removableAccounts && onRemoveAccount != null
                             DrawerCheckboxItem(
                                 title = account.name,
                                 checked = account.enabled,
                                 indented = false,
                                 enabled = true,
-                                onCheckedChange = { onAccountEnabledChange(account.name, it) }
+                                onCheckedChange = { onAccountEnabledChange(account.name, it) },
+                                onRemoveClick = if (isRemovable) {
+                                    { pendingRemoveAccountName = account.name }
+                                } else {
+                                    null
+                                }
                             )
                             val cals = calendarsByAccount[account.name].orEmpty()
                             cals.forEach { cal ->
+                                val readOnlySuffix = if (!cal.canWrite) " (read-only)" else ""
                                 DrawerCheckboxItem(
-                                    title = cal.displayTitle,
+                                    title = "${cal.displayTitle}$readOnlySuffix",
                                     checked = cal.selected,
                                     indented = true,
                                     enabled = account.enabled,
@@ -246,6 +284,55 @@ fun SettingsDrawerContent(
                                     .handCursor()
                             ) {
                                 Text("Add / Switch Google Account", fontSize = 12.sp, color = Color.Black)
+                            }
+                        }
+                    }
+
+                    if (supportsExternalCalDavAndIcs) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                        ) {
+                            if (onConnectCalDavAccount != null) {
+                                OutlinedButton(
+                                    onClick = { showCalDavConnectDialog = true },
+                                    modifier = Modifier.fillMaxWidth().handCursor()
+                                ) {
+                                    Text("Add CalDAV Account…", fontSize = 12.sp, color = Color.Black)
+                                }
+                            }
+                            if (onAddIcsSubscription != null) {
+                                OutlinedButton(
+                                    onClick = { showIcsSubscribeDialog = true },
+                                    modifier = Modifier.fillMaxWidth().handCursor()
+                                ) {
+                                    Text("Subscribe to .ics URL…", fontSize = 12.sp, color = Color.Black)
+                                }
+                            }
+                            if (onImportIcsClick != null || onExportIcsClick != null) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (onImportIcsClick != null) {
+                                        OutlinedButton(
+                                            onClick = onImportIcsClick,
+                                            modifier = Modifier.weight(1f).handCursor()
+                                        ) {
+                                            Text("Import .ics", fontSize = 11.sp, color = Color.Black)
+                                        }
+                                    }
+                                    if (onExportIcsClick != null) {
+                                        OutlinedButton(
+                                            onClick = onExportIcsClick,
+                                            modifier = Modifier.weight(1f).handCursor()
+                                        ) {
+                                            Text("Export .ics", fontSize = 11.sp, color = Color.Black)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -544,6 +631,47 @@ fun SettingsDrawerContent(
             onDismiss = { showPrivacyDialog = false }
         )
     }
+
+    if (showCalDavConnectDialog && onConnectCalDavAccount != null) {
+        CalDavAccountConnectDialog(
+            onConnect = onConnectCalDavAccount,
+            onDismiss = { showCalDavConnectDialog = false }
+        )
+    }
+
+    if (showIcsSubscribeDialog && onAddIcsSubscription != null) {
+        IcsSubscriptionConnectDialog(
+            onSubscribe = onAddIcsSubscription,
+            onDismiss = { showIcsSubscribeDialog = false }
+        )
+    }
+
+    pendingRemoveAccountName?.let { acctToRemove ->
+        AlertDialog(
+            onDismissRequest = { pendingRemoveAccountName = null },
+            title = { Text("Remove Account") },
+            text = { Text("Remove \"$acctToRemove\" and its cached events from Slingshot Organizer?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingRemoveAccountName = null
+                        onRemoveAccount?.invoke(acctToRemove)
+                    },
+                    modifier = Modifier.handCursor()
+                ) {
+                    Text("Remove")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { pendingRemoveAccountName = null },
+                    modifier = Modifier.handCursor()
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -643,7 +771,8 @@ private fun DrawerCheckboxItem(
     indented: Boolean,
     enabled: Boolean,
     summary: String? = null,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    onRemoveClick: (() -> Unit)? = null
 ) {
     val alpha = if (enabled) 1f else 0.45f
     Row(
@@ -654,7 +783,7 @@ private fun DrawerCheckboxItem(
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(
                 start = if (indented) 32.dp else 16.dp,
-                end = 12.dp,
+                end = if (onRemoveClick != null) 4.dp else 12.dp,
                 top = 6.dp,
                 bottom = 6.dp
             )
@@ -679,5 +808,20 @@ private fun DrawerCheckboxItem(
             enabled = enabled,
             onCheckedChange = null
         )
+        if (onRemoveClick != null) {
+            SlingshotTooltipBox(tooltip = "Remove $title") {
+                IconButton(
+                    onClick = onRemoveClick,
+                    modifier = Modifier.size(32.dp).handCursor()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Remove $title",
+                        tint = Color(0xFF555555),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
     }
 }

@@ -78,6 +78,7 @@ import com.slingshot.planner.shared.generated.resources.dialog_add_account
 import com.slingshot.planner.shared.generated.resources.dialog_add_all_day
 import com.slingshot.planner.shared.generated.resources.dialog_add_calendar
 import com.slingshot.planner.shared.generated.resources.dialog_add_colour
+import com.slingshot.planner.shared.generated.resources.dialog_add_desktop_google_readonly_note
 import com.slingshot.planner.shared.generated.resources.dialog_add_discard
 import com.slingshot.planner.shared.generated.resources.dialog_add_event_desc
 import com.slingshot.planner.shared.generated.resources.dialog_add_event_details
@@ -494,10 +495,18 @@ fun AddEditEventPane(
     isMultiPane: Boolean,
     onSave: (CalendarEvent) -> Unit,
     onDiscard: () -> Unit,
+    showDesktopGoogleReadOnlyNotice: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val isEditMode = existingEvent != null
     val stateKey = existingEvent?.id ?: "new_${defaultDate.toStorageKey()}"
+
+    val writableEnabledAccounts = remember(accounts, calendarsByAccount) {
+        accounts.filter { acct ->
+            acct.enabled && (calendarsByAccount[acct.name].isNullOrEmpty() ||
+                calendarsByAccount[acct.name]!!.any { it.canWrite })
+        }
+    }
 
     val initialTimes = remember(stateKey) {
         if (existingEvent != null) {
@@ -518,27 +527,28 @@ fun AddEditEventPane(
         mutableStateOf(
             existingEvent?.accountName
                 ?: defaultAccountAndCalendar?.first
-                ?: accounts.firstOrNull { it.enabled }?.name.orEmpty()
+                ?: writableEnabledAccounts.firstOrNull()?.name.orEmpty()
         )
     }
 
     val writableCalendarsForAccount = remember(selectedAccount, calendarsByAccount) {
-        val list = calendarsByAccount[selectedAccount].orEmpty().filter { it.canWrite }
-        list.ifEmpty {
-            if (selectedAccount.isNotBlank()) {
-                listOf(
-                    CalendarEntry(
-                        id = selectedAccount,
-                        accountName = selectedAccount,
-                        summary = "Primary calendar",
-                        isPrimary = true,
-                        canWrite = true,
-                        selected = true
-                    )
+        val allForAcct = calendarsByAccount[selectedAccount]
+        val list = allForAcct.orEmpty().filter { it.canWrite }
+        if (list.isNotEmpty()) {
+            list
+        } else if (allForAcct.isNullOrEmpty() && selectedAccount.isNotBlank()) {
+            listOf(
+                CalendarEntry(
+                    id = selectedAccount,
+                    accountName = selectedAccount,
+                    summary = "Primary calendar",
+                    isPrimary = true,
+                    canWrite = true,
+                    selected = true
                 )
-            } else {
-                emptyList()
-            }
+            )
+        } else {
+            emptyList()
         }
     }
 
@@ -551,13 +561,12 @@ fun AddEditEventPane(
         )
     }
 
-    LaunchedEffect(accounts, writableCalendarsForAccount, isEditMode) {
+    LaunchedEffect(writableEnabledAccounts, writableCalendarsForAccount, isEditMode) {
         if (!isEditMode) {
-            val enabledAccounts = accounts.filter { it.enabled }
-            if ((selectedAccount.isBlank() || enabledAccounts.none { it.name == selectedAccount }) &&
-                enabledAccounts.isNotEmpty()
+            if ((selectedAccount.isBlank() || writableEnabledAccounts.none { it.name == selectedAccount }) &&
+                writableEnabledAccounts.isNotEmpty()
             ) {
-                selectedAccount = defaultAccountAndCalendar?.first ?: enabledAccounts.first().name
+                selectedAccount = defaultAccountAndCalendar?.first ?: writableEnabledAccounts.first().name
             }
             if (writableCalendarsForAccount.isNotEmpty() &&
                 writableCalendarsForAccount.none { it.id == selectedCalendarId }
@@ -726,7 +735,6 @@ fun AddEditEventPane(
             ) {
                 // Account & Calendar pickers (shown in Add mode, hidden in Edit mode per legacy EditDialog)
                 if (!isEditMode) {
-                    val enabledAccounts = accounts.filter { it.enabled }
                     val currentCalendarTitle = writableCalendarsForAccount
                         .firstOrNull { it.id == selectedCalendarId }
                         ?.displayTitle
@@ -737,8 +745,8 @@ fun AddEditEventPane(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .handCursor(enabledAccounts.size > 1)
-                            .clickable(enabled = enabledAccounts.size > 1) { showAccountPicker = true }
+                            .handCursor(writableEnabledAccounts.size > 1)
+                            .clickable(enabled = writableEnabledAccounts.size > 1) { showAccountPicker = true }
                             .padding(vertical = 6.dp)
                     )
                     Text(
@@ -750,6 +758,18 @@ fun AddEditEventPane(
                             .clickable(enabled = writableCalendarsForAccount.size > 1) { showCalendarPicker = true }
                             .padding(vertical = 6.dp)
                     )
+                    if (showDesktopGoogleReadOnlyNotice) {
+                        Text(
+                            text = stringResource(Res.string.dialog_add_desktop_google_readonly_note),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            color = Color(0xFF444444),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp, bottom = 4.dp)
+                        )
+                    }
                     Spacer(Modifier.height(6.dp))
                 }
 
@@ -791,19 +811,18 @@ fun AddEditEventPane(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.width(90.dp)
                     )
-                    SlingshotTooltipBox(
-                        tooltip = stringResource(Res.string.tooltip_select_start_date),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = fromDate.formatShort(),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .handCursor()
-                                .clickable { showFromDatePicker = true }
-                                .padding(vertical = 4.dp)
-                        )
+                    Box(modifier = Modifier.weight(1f)) {
+                        SlingshotTooltipBox(tooltip = stringResource(Res.string.tooltip_select_start_date)) {
+                            Text(
+                                text = fromDate.formatShort(),
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .handCursor()
+                                    .clickable { showFromDatePicker = true }
+                                    .padding(vertical = 4.dp)
+                            )
+                        }
                     }
                     SlingshotTooltipBox(
                         tooltip = if (isAllDay) "" else stringResource(Res.string.tooltip_select_start_time)
@@ -829,19 +848,18 @@ fun AddEditEventPane(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.width(90.dp)
                     )
-                    SlingshotTooltipBox(
-                        tooltip = stringResource(Res.string.tooltip_select_end_date),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = toDate.formatShort(),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .handCursor()
-                                .clickable { showToDatePicker = true }
-                                .padding(vertical = 4.dp)
-                        )
+                    Box(modifier = Modifier.weight(1f)) {
+                        SlingshotTooltipBox(tooltip = stringResource(Res.string.tooltip_select_end_date)) {
+                            Text(
+                                text = toDate.formatShort(),
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .handCursor()
+                                    .clickable { showToDatePicker = true }
+                                    .padding(vertical = 4.dp)
+                            )
+                        }
                     }
                     SlingshotTooltipBox(
                         tooltip = if (isAllDay) "" else stringResource(Res.string.tooltip_select_end_time)
@@ -941,7 +959,7 @@ fun AddEditEventPane(
 
     // Sub-pickers
     if (showAccountPicker) {
-        val enabledOptions = accounts.filter { it.enabled }.map { it.name to it.name }
+        val enabledOptions = writableEnabledAccounts.map { it.name to it.name }
         ListOptionPickerDialog(
             title = stringResource(Res.string.dialog_add_account),
             options = enabledOptions,

@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,9 +35,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,10 +48,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import com.slingshot.planner.shared.platform.CalDavAccountInput
+import com.slingshot.planner.shared.platform.IcsSubscriptionInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -590,6 +599,285 @@ fun PrivacyPolicyDialog(
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.dialog_ok))
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CalDavAccountConnectDialog(
+    onConnect: suspend (CalDavAccountInput) -> Result<String>,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+
+    var serverUrl by rememberSaveable { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var showPassword by rememberSaveable { mutableStateOf(false) }
+    var isConnecting by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val presets = remember {
+        listOf(
+            "Nextcloud" to "https://cloud.example.org/remote.php/dav",
+            "Fastmail" to "https://caldav.fastmail.com/dav/",
+            "iCloud" to "https://caldav.icloud.com",
+            "Radicale" to "http://localhost:5232"
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = { if (!isConnecting) onDismiss() },
+        title = { Text("Connect CalDAV Account", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 460.dp)
+                    .verticalScroll(scrollState)
+            ) {
+                Text(
+                    text = "Two-way sync with Nextcloud, Radicale, Baïkal, Fastmail, iCloud (using an App-Specific Password), or any CalDAV server.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    presets.forEach { (label, templateUrl) ->
+                        FilterChip(
+                            selected = serverUrl == templateUrl,
+                            onClick = { serverUrl = templateUrl },
+                            label = { Text(label, fontSize = 12.sp) },
+                            modifier = Modifier.handCursor()
+                        )
+                    }
+                }
+
+                OutlinedTextField(
+                    value = serverUrl,
+                    onValueChange = {
+                        serverUrl = it
+                        errorMessage = null
+                    },
+                    label = { Text("CalDAV Server URL") },
+                    placeholder = { Text("https://cloud.example.org/remote.php/dav") },
+                    singleLine = true,
+                    enabled = !isConnecting,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = username,
+                    onValueChange = {
+                        username = it
+                        errorMessage = null
+                    },
+                    label = { Text("Username or Email") },
+                    singleLine = true,
+                    enabled = !isConnecting,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = {
+                        password = it
+                        errorMessage = null
+                    },
+                    label = { Text("Password / App Password") },
+                    singleLine = true,
+                    enabled = !isConnecting,
+                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        TextButton(
+                            onClick = { showPassword = !showPassword },
+                            modifier = Modifier.handCursor()
+                        ) {
+                            Text(if (showPassword) "Hide" else "Show", fontSize = 12.sp)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = displayName,
+                    onValueChange = { displayName = it },
+                    label = { Text("Account Label (optional)") },
+                    singleLine = true,
+                    enabled = !isConnecting,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (isConnecting) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text("Discovering calendars…", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                errorMessage?.let { err ->
+                    Text(
+                        text = err,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !isConnecting,
+                onClick = {
+                    isConnecting = true
+                    errorMessage = null
+                    scope.launch {
+                        val res = onConnect(
+                            CalDavAccountInput(
+                                displayName = displayName,
+                                serverUrl = serverUrl,
+                                username = username,
+                                password = password
+                            )
+                        )
+                        isConnecting = false
+                        res.fold(
+                            onSuccess = { onDismiss() },
+                            onFailure = { e -> errorMessage = e.message ?: "Failed to connect to CalDAV server." }
+                        )
+                    }
+                },
+                modifier = Modifier.handCursor(!isConnecting)
+            ) {
+                Text("Connect")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !isConnecting,
+                onClick = onDismiss,
+                modifier = Modifier.handCursor(!isConnecting)
+            ) {
+                Text(stringResource(Res.string.dialog_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+fun IcsSubscriptionConnectDialog(
+    onSubscribe: suspend (IcsSubscriptionInput) -> Result<String>,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+
+    var url by rememberSaveable { mutableStateOf("") }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var isFetching by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = { if (!isFetching) onDismiss() },
+        title = { Text("Subscribe to .ics Calendar URL", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(scrollState)
+            ) {
+                Text(
+                    text = "Subscribe to any https:// or webcal:// iCalendar feed. For Google Calendar: open Google Calendar on the web → Settings → select your calendar → Integrate calendar → copy \"Secret address in iCal format\".",
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = {
+                        url = it
+                        errorMessage = null
+                    },
+                    label = { Text(".ics or webcal:// URL") },
+                    placeholder = { Text("https://calendar.google.com/calendar/ical/.../basic.ics") },
+                    singleLine = true,
+                    enabled = !isFetching,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = displayName,
+                    onValueChange = { displayName = it },
+                    label = { Text("Calendar Name (optional)") },
+                    placeholder = { Text("Auto-detected from feed if blank") },
+                    singleLine = true,
+                    enabled = !isFetching,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (isFetching) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text("Fetching .ics feed…", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                errorMessage?.let { err ->
+                    Text(
+                        text = err,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !isFetching,
+                onClick = {
+                    isFetching = true
+                    errorMessage = null
+                    scope.launch {
+                        val res = onSubscribe(
+                            IcsSubscriptionInput(
+                                displayName = displayName,
+                                url = url
+                            )
+                        )
+                        isFetching = false
+                        res.fold(
+                            onSuccess = { onDismiss() },
+                            onFailure = { e -> errorMessage = e.message ?: "Failed to fetch .ics feed." }
+                        )
+                    }
+                },
+                modifier = Modifier.handCursor(!isFetching)
+            ) {
+                Text("Subscribe")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !isFetching,
+                onClick = onDismiss,
+                modifier = Modifier.handCursor(!isFetching)
+            ) {
+                Text(stringResource(Res.string.dialog_cancel))
             }
         }
     )

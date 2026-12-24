@@ -26,6 +26,7 @@
     <string name="dialog_add_account">Account</string>
     <string name="dialog_add_calendar">Calendar</string>
     <string name="dialog_add_no_accounts_toast">No Accounts have been enabled. Please enable an account in Settings before adding an event.</string>
+    <string name="dialog_add_desktop_google_readonly_note">Note: writing new events to Google Calendars from desktop is not currently supported. Please use the mobile app or Google Calendar website.</string>
 
     <string name="dialog_event_desc">Description</string>
     <string name="dialog_event_from">From</string>
@@ -63,12 +64,6 @@
     <string name="tooltip_month_view">Month View (Ctrl+1)</string>
     <string name="tooltip_week_view">Week View (Ctrl+2)</string>
     <string name="tooltip_day_view">Day View (Ctrl+3)</string>
-    <string name="tooltip_prev_month">Previous Month (Shift+←)</string>
-    <string name="tooltip_next_month">Next Month (Shift+→)</string>
-    <string name="tooltip_prev_week">Previous Week (←)</string>
-    <string name="tooltip_next_week">Next Week (→)</string>
-    <string name="tooltip_prev_day">Previous Day (←)</string>
-    <string name="tooltip_next_day">Next Day (→)</string>
     <string name="tooltip_add_event">Add Event (Ctrl+N)</string>
     <string name="tooltip_sync">Sync Calendars (Ctrl+R)</string>
     <string name="tooltip_menstrual">Click or press Space to toggle flow; long-press or right-click for Menstrual Calendar</string>

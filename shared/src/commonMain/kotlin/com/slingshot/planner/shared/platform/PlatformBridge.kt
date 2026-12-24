@@ -13,6 +13,7 @@ import com.slingshot.planner.shared.model.MenstrualRecord
 import com.slingshot.planner.shared.model.SimpleDate
 import com.slingshot.planner.shared.model.SimpleDateTime
 import com.slingshot.planner.shared.model.SlingshotSettings
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -37,6 +38,22 @@ expect object PlatformTime {
     fun timezoneShortName(epochMs: Long): String
 }
 
+data class CalDavAccountInput(
+    val displayName: String,
+    val serverUrl: String,
+    val username: String,
+    val password: String
+)
+
+data class IcsSubscriptionInput(
+    val displayName: String,
+    val url: String
+)
+
+private val EmptyRemovableAccountsFlow: StateFlow<Set<String>> = MutableStateFlow(emptySet())
+private val EmptyNullableStringFlow: StateFlow<String?> = MutableStateFlow(null)
+private val EmptyFalseFlow: StateFlow<Boolean> = MutableStateFlow(false)
+
 /**
  * Platform-specific persistent storage for settings and menstrual tracker history.
  * On Android, reads/writes the exact legacy SharedPreferences keys and `menstrual_events` file.
@@ -50,9 +67,9 @@ interface PlatformStorage {
 
 /**
  * Platform-specific calendar sync & event CRUD service.
- * - Android: Direct Google Calendar REST API v3 OAuth sync + offline queue + disk cache
- * - Desktop: Local persistent JSON calendar store
- * - iOS: Local persistent JSON calendar store (ready for EventKit integration)
+ * - Android: Native `CalendarContract` provider (Google Calendar, DAVx⁵ CalDAV, ICSx⁵, etc.)
+ * - iOS: Native `EventKit` (`EKEventStore`) (Google Calendar, iCloud, CalDAV, `.ics` subscriptions)
+ * - Desktop: Local JSON store + two-way CalDAV sync + `.ics` URL subscriptions + `.ics` file import/export
  */
 interface CalendarSyncService {
     val accounts: StateFlow<List<CalendarAccount>>
@@ -60,6 +77,11 @@ interface CalendarSyncService {
     val events: StateFlow<List<CalendarEvent>>
     val isSyncing: StateFlow<Boolean>
     val messages: SharedFlow<String>
+
+    val supportsExternalCalDavAndIcs: Boolean get() = false
+    val removableAccounts: StateFlow<Set<String>> get() = EmptyRemovableAccountsFlow
+    val systemCalendarPermissionActionLabel: StateFlow<String?> get() = EmptyNullableStringFlow
+    val showDesktopGoogleReadOnlyNotice: StateFlow<Boolean> get() = EmptyFalseFlow
 
     fun initialize()
     fun requestSync()
@@ -69,6 +91,20 @@ interface CalendarSyncService {
     fun addEvent(event: CalendarEvent)
     fun editEvent(event: CalendarEvent)
     fun deleteEvent(event: CalendarEvent, deleteAllRecurring: Boolean)
+
+    suspend fun connectCalDavAccount(input: CalDavAccountInput): Result<String> =
+        Result.failure(UnsupportedOperationException("CalDAV accounts are managed by the system on this platform"))
+
+    suspend fun addIcsSubscription(input: IcsSubscriptionInput): Result<String> =
+        Result.failure(UnsupportedOperationException(".ics subscriptions are managed by the system on this platform"))
+
+    fun removeAccount(accountName: String) = Unit
+
+    fun promptImportIcs(targetAccountName: String = "", targetCalendarId: String = "") = Unit
+
+    fun promptExportIcs(eventsToExport: List<CalendarEvent> = emptyList()) = Unit
+
+    fun performSystemCalendarPermissionAction() = Unit
 }
 
 interface PlatformEnvironment {
