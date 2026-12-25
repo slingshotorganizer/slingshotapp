@@ -1,58 +1,70 @@
 # Slingshot Organizer
 
-An open-source, radical calendar planner published by the **Slingshot Collective** (an all-volunteer project of the Long Haul Infoshop in Berkeley, California).
+**Slingshot Organizer** is a free, open-source calendar and daily planner published by the **Slingshot Collective**, an all-volunteer project based out of the Long Haul Infoshop in Berkeley, California.
 
-Built with **Kotlin Multiplatform**, **Compose Multiplatform**, **Jetpack Navigation 3**, and **Material 3 Adaptive** layouts for phones, tablets, foldables, Android Desktop, JVM Desktop, and iOS.
+Since 1988, Slingshot has published an independent quarterly newspaper alongside the annual *Slingshot Organizer* pocket planner. This app brings the artwork, radical history, moon phases, and spirit of the paper organizer to your phone, tablet, or computer—without ads, analytics, or surveillance.
 
-## Features
+## What It Does
 
-- **Hand-Drawn Vector Artwork**: Month headers, day-of-week lettering, day numbers, lunar phases, menstrual icons, and dozens of radical zine-style dividers rendered as scalable, dynamically tinted vector drawables across Android, iOS, and Desktop.
-- **Monthly, Weekly, and Daily Views**: Horizontal swipe paging across the full 1900–2100 calendar range with today highlighting and instant jumping.
-- **Radical Historical Dates**: Over 4,500 daily labour, anti-colonial, feminist, ecological, and anarchist historical milestones (`historicalevents.txt`), configurable from 0–10 displayed per day plus a full daily history dialog.
-- **Lunar Phases & Eclipses**: Offline 1900–2100 lunar phase and solar/lunar eclipse database (`moon_phases.tsv`) adjusted automatically from GMT to your local timezone.
-- **Menstrual Cycle Calendar**: Optional on-device flow tracking (Blood Drop or Flower icon) with configurable irregular-cycle filtering, ovulation and fertility window predictions, and a 14×28 cycle matrix view.
-- **Privacy-First Calendar Sync (Android) & Local Persistence**: Native Android Calendar Provider (`CalendarContract`) integration that syncs seamlessly with Google Calendar and other device calendar adapters (such as DAVx5/Nextcloud) with live updates, offline support, optional Google Play backup for interface settings and menstrual tracking, and **zero** direct Internet or Contacts permissions (see [PRIVACY_POLICY.md](PRIVACY_POLICY.md)). Includes local JSON persistence on Desktop and iOS (structured for drop-in `EventKit` integration).
-
-## Project Structure
-
-```text
-SlingshotOrganizer/
-├── shared/          # Kotlin Multiplatform library (commonMain, androidMain, iosMain, jvmMain)
-│   └── src/commonMain/composeResources/
-│       ├── drawable/    # 280+ monochrome XML Vector Drawables (auto-discovered by prefix)
-│       ├── files/       # historicalevents.txt & moon_phases.tsv (1900-2100)
-│       └── values/      # Localized strings
-├── androidApp/      # Android application entry point (:androidApp)
-├── desktopApp/      # JVM Desktop application entry point (:desktopApp)
-├── iosApp/          # SwiftUI Xcode wrapper consuming Shared.framework
-├── PRIVACY_POLICY.md
-└── LICENSE          # GNU General Public License v3.0
-```
-
-## Building & Running
-
-```bash
-# Run multiplatform unit tests (JVM & Android Host)
-./gradlew :shared:jvmTest :shared:testAndroidHostTest
-
-# Build Android debug APK (or deploy & launch directly on a connected phone via ADB)
-./gradlew :androidApp:assembleDebug
-./scripts/deploy_android.sh
-
-# Build unsigned Android Release App Bundle (.aab)
-./gradlew :androidApp:bundleRelease
-
-# Launch JVM Desktop app
-./gradlew :desktopApp:run
-```
-
-## Paper Copies & Support
-
-Want to support the Slingshot Collective? Visit the **Long Haul Infoshop & bookstore** at **3124 Shattuck Avenue, Berkeley, CA 94705** (or check [slingshotcollective.org](https://slingshotcollective.org) and your local radical bookstore/infoshop) to pick up paper copies of the annual *Slingshot Organizer* and *Slingshot Newspaper*!
+- **Original Hand-Drawn Zine Artwork**: Month headers, days of the week, date numbers, lunar phases, and page dividers are drawn by Slingshot artists. Pick your own ink, historical-date, and background colors to personalize it and make it feel more like the paper version.
+- **Month, Week, and Day Views**: Flip through your schedule across any date from 1900 to 2100, jump back to today in one tap, and manage recurring events, colors, and reminders. On larger tablet and desktop screens, event details and editors open side-by-side next to your calendar.
+- **Daily Radical History**: Every day of the year includes moments from labor, anti-colonial, feminist, queer, ecological, and anarchist history with over 4,500 entries in total. Choose how many appear right on your calendar grid (or hide them when you need space), and tap any date to read everything that happened on that day.
+- **Moon Phases & Eclipses**: Offline lunar phases plus solar and lunar eclipses through 2100, automatically adjusted to your local time zone.
+- **Optional Menstrual Cycle Tracker**: Track flow days directly on your calendar (with either a blood-drop or flower icon), view your cycle history at a glance, and optionally enable ovulation and fertility window predictions. Everything stays on your device.
+- **Syncs With Your Calendars**:
+  - **Android**: Reads and writes events through Android's built-in system calendars.
+  - **iOS (iPhone & iPad)**: Integrates directly with your device's native calendars.
+  - **Desktop (Linux, macOS, Windows)**: Work completely offline with local calendars, sync two-way with CalDAV servers (Nextcloud, Radicale, Fastmail, and others), subscribe to read-only `.ics` calendar feeds, and import or export `.ics` files.
 
 ## Privacy
 
-Slingshot Organizer does not request direct Internet access, does not collect analytics, and never shares or transmits your schedule or menstrual calendar data to Slingshot or any third party. Read the full [Privacy Policy](PRIVACY_POLICY.md) for details.
+Your schedule is yours alone. Slingshot Organizer collects zero analytics, includes no trackers, and never sends your calendar or menstrual data to Slingshot or any third party. See the [Privacy Policy](PRIVACY_POLICY.md) for full details.
+
+## Paper Copies & Supporting Slingshot
+
+Prefer ink on paper—or want to support the collective? Pick up the annual printed *Slingshot Organizer* and *Slingshot Newspaper* at the **Long Haul Infoshop & bookstore** (**3124 Shattuck Avenue, Berkeley, CA 94705**), at your local radical bookstore or infoshop, or online at [slingshotcollective.org](https://slingshotcollective.org).
+
+## For Developers
+
+Contributions, bug reports, translations, new historical dates, and fresh hand-drawn artwork are always welcome!
+
+### Running & Building From Source
+
+You'll need **JDK 17+** (and the **Android SDK** if building for Android, or **Xcode** on macOS if building for iOS).
+
+```bash
+# Run the Desktop app (Linux, macOS, or Windows)
+./gradlew :desktopApp:run
+
+# Build an Android debug APK (or install & launch on a connected phone via ADB)
+./gradlew :androidApp:assembleDebug
+./scripts/deploy_android.sh
+
+# Build an unsigned Android release bundle (.aab) or Desktop installer (.deb / .dmg / .msi)
+./gradlew :androidApp:bundleRelease
+./gradlew :desktopApp:packageDistributionForCurrentOS
+
+# Run the unit test suite
+./gradlew :shared:jvmTest :shared:testAndroidHostTest
+```
+
+For **iOS**, open `iosApp/` in Xcode on macOS (which links the `Shared` framework built from `:shared`).
+
+### Where Things Live
+
+- `shared/` — Core calendar logic, UI screens, bundled radical history (`historicalevents.txt`), lunar tables (`moon_phases.tsv`), and hand-drawn vector artwork (`composeResources/drawable/`). New vector drawings dropped into `drawable/` following the naming pattern (`month_*`, `day_*`, `number_*`, `divider_*`) are picked up automatically at build time.
+- `androidApp/` — Android app wrapper.
+- `desktopApp/` — Desktop launcher and native installer packaging.
+- `iosApp/` — SwiftUI wrapper for iPhone and iPad.
+- `tools/` — Helper script (`extract_artwork.py`) for turning scanned 1200-DPI print artwork sheets into clean vector graphics (`artwork_svgs/`).
+
+## Technology Used
+
+Slingshot Organizer is written in **Kotlin** using **Compose Multiplatform**, sharing its UI and calendar engine across platforms while tying into native calendar standards on each operating system:
+
+- **Android** (phones, tablets, foldables, and desktop mode) via Android's native Calendar Provider
+- **Desktop** (**Linux**, **macOS**, and **Windows** on the JVM) with built-in CalDAV and iCalendar (`.ics`) support
+- **iOS** (**iPhone** and **iPad**) via Kotlin/Native, SwiftUI, and Apple EventKit
 
 ## License
 
