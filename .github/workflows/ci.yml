@@ -22,9 +22,13 @@ jobs:
   guardrails:
     name: Privacy, GPLv3 & Secret Checks
     runs-on: ubuntu-latest
+    outputs:
+      ios_changed: ${{ steps.changes.outputs.ios_changed }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Check for accidental secrets, keystores, or personal paths
         run: |
@@ -77,15 +81,53 @@ jobs:
           fi
           echo "All checked source, script, and config files carry GPLv3 headers."
 
+      - name: Detect whether iOS-affecting files changed
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "Manual workflow_dispatch trigger -> running iOS build."
+            echo "ios_changed=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if [[ "${EVENT_NAME}" == "pull_request" && -n "${BASE_REF}" ]]; then
+            git fetch --no-tags origin "${BASE_REF}"
+            CHANGED="$(git diff --name-only "origin/${BASE_REF}...HEAD")"
+          elif [[ -n "${BEFORE_SHA}" && "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            CHANGED="$(git diff --name-only "${BEFORE_SHA}..HEAD")"
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only HEAD~1..HEAD)"
+          else
+            echo "Initial commit -> running iOS build."
+            echo "ios_changed=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          echo "Changed files:"
+          echo "${CHANGED}"
+
+          if grep -qE '^(iosApp/|shared/src/(iosMain|commonMain|commonTest)/|shared/build\.gradle\.kts$|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|gradle/)' <<< "${CHANGED}"; then
+            echo "iOS-relevant changes detected -> ios_changed=true"
+            echo "ios_changed=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "No iOS-relevant changes detected -> skipping ios-build."
+            echo "ios_changed=false" >> "${GITHUB_OUTPUT}"
+          fi
+
   jvm-and-android:
     name: Shared Tests, Android APK & Desktop Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21 (Adoptium Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -99,7 +141,7 @@ jobs:
           yes | "${SDKMANAGER}" --licenses > /dev/null || true
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Run shared JVM & Android host unit tests
         run: ./gradlew :shared:jvmTest :shared:testAndroidHostTest --no-daemon
@@ -137,7 +179,7 @@ jobs:
 
       - name: Upload Test Reports on Failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: unit-test-reports
           path: |
@@ -146,19 +188,21 @@ jobs:
 
   ios-build:
     name: iOS Arm64 Build & Kotlin/Native Tests (macOS)
+    needs: guardrails
+    if: needs.guardrails.outputs.ios_changed == 'true'
     runs-on: macos-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21 (Adoptium Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Ensure XcodeGen is installed and generate Xcode project if needed
         run: |
