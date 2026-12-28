@@ -17,12 +17,16 @@
     <string>6.0</string>
     <key>CFBundleName</key>
     <string>Slingshot Organizer</string>
+    <key>CFBundleDisplayName</key>
+    <string>Slingshot Organizer</string>
     <key>CFBundlePackageType</key>
     <string>$(PRODUCT_BUNDLE_TYPE)</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.0.0</string>
+    <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
-    <string>16</string>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>NSCalendarsFullAccessUsageDescription</key>

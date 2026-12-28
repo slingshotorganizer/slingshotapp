@@ -674,7 +674,9 @@ fun SlingshotApp(
                             onRemoveAccount = vm::removeAccount,
                             onImportIcsClick = vm::promptImportIcs,
                             onExportIcsClick = vm::promptExportIcs,
-                            onSystemCalendarPermissionAction = vm::performSystemCalendarPermissionAction
+                            onSystemCalendarPermissionAction = vm::performSystemCalendarPermissionAction,
+                            supportsGooglePlayBackup = vm.supportsGooglePlayBackup,
+                            appPlatform = vm.appPlatform
                         )
                     }
                 }

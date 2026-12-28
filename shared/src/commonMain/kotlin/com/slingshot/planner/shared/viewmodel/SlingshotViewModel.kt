@@ -22,6 +22,7 @@ import com.slingshot.planner.shared.model.MenstrualRecord
 import com.slingshot.planner.shared.model.MenstrualStats
 import com.slingshot.planner.shared.model.SimpleDate
 import com.slingshot.planner.shared.model.SlingshotSettings
+import com.slingshot.planner.shared.platform.AppPlatform
 import com.slingshot.planner.shared.platform.CalDavAccountInput
 import com.slingshot.planner.shared.platform.IcsSubscriptionInput
 import com.slingshot.planner.shared.platform.PlatformEnvironment
@@ -67,6 +68,8 @@ class SlingshotViewModel(
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val snackbarMessages: SharedFlow<String> = _snackbarMessages.asSharedFlow()
 
+    val appPlatform: AppPlatform = environment.appPlatform
+    val supportsGooglePlayBackup: Boolean = environment.storage.supportsGooglePlayBackup
     val accounts: StateFlow<List<CalendarAccount>> = environment.calendarService.accounts
     val calendarsByAccount: StateFlow<Map<String, List<CalendarEntry>>> =
         environment.calendarService.calendarsByAccount

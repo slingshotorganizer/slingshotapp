@@ -54,11 +54,18 @@ private val EmptyRemovableAccountsFlow: StateFlow<Set<String>> = MutableStateFlo
 private val EmptyNullableStringFlow: StateFlow<String?> = MutableStateFlow(null)
 private val EmptyFalseFlow: StateFlow<Boolean> = MutableStateFlow(false)
 
+enum class AppPlatform {
+    ANDROID,
+    IOS,
+    DESKTOP
+}
+
 /**
  * Platform-specific persistent storage for settings and menstrual tracker history.
  * On Android, reads/writes the exact legacy SharedPreferences keys and `menstrual_events` file.
  */
 interface PlatformStorage {
+    val supportsGooglePlayBackup: Boolean get() = false
     fun loadSettings(): SlingshotSettings
     fun saveSettings(settings: SlingshotSettings)
     fun loadMenstrualRecords(): List<MenstrualRecord>
@@ -108,6 +115,7 @@ interface CalendarSyncService {
 }
 
 interface PlatformEnvironment {
+    val appPlatform: AppPlatform get() = AppPlatform.DESKTOP
     val storage: PlatformStorage
     val calendarService: CalendarSyncService
     fun openExternalUrl(url: String)

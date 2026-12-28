@@ -100,6 +100,8 @@ actual object PlatformTime {
  */
 class AndroidPlatformStorage(private val appContext: Context) : PlatformStorage {
 
+    override val supportsGooglePlayBackup: Boolean = true
+
     val prefs: SharedPreferences =
         appContext.getSharedPreferences("${appContext.packageName}_preferences", Context.MODE_PRIVATE)
 
@@ -328,6 +330,8 @@ class AndroidPlatformEnvironment(
     override val storage: AndroidPlatformStorage = AndroidPlatformStorage(appContext),
     override val calendarService: AndroidGoogleCalendarService = AndroidGoogleCalendarService(appContext, storage.prefs)
 ) : PlatformEnvironment {
+
+    override val appPlatform: AppPlatform = AppPlatform.ANDROID
 
     override fun openExternalUrl(url: String) {
         try {

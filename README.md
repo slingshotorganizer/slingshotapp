@@ -56,7 +56,6 @@ For **iOS**, open `iosApp/` in Xcode on macOS (which links the `Shared` framewor
 - `androidApp/` — Android app wrapper.
 - `desktopApp/` — Desktop launcher and native installer packaging.
 - `iosApp/` — SwiftUI wrapper for iPhone and iPad.
-- `tools/` — Helper script (`extract_artwork.py`) for turning scanned 1200-DPI print artwork sheets into clean vector graphics (`artwork_svgs/`).
 
 ## Technology Used
 

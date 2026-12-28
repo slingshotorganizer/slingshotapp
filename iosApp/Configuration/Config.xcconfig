@@ -5,4 +5,6 @@
 TEAM_ID=
 BUNDLE_ID=com.slingshot.planner.slingshotplanner
 APP_NAME=Slingshot Organizer
-APP_VERSION=2.0.0
+APP_VERSION=2.0.1
+MARKETING_VERSION=2.0.1
+CURRENT_PROJECT_VERSION=18

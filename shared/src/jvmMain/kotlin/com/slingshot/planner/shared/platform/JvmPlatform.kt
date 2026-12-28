@@ -1707,6 +1707,7 @@ class JvmCalendarSyncService(
 }
 
 class JvmPlatformEnvironment : PlatformEnvironment {
+    override val appPlatform: AppPlatform = AppPlatform.DESKTOP
     override val storage: PlatformStorage = JvmPlatformStorage()
     override val calendarService: CalendarSyncService = JvmCalendarSyncService()
 

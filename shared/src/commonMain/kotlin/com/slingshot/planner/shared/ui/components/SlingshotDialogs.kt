@@ -55,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import com.slingshot.planner.shared.platform.AppPlatform
 import com.slingshot.planner.shared.platform.CalDavAccountInput
 import com.slingshot.planner.shared.platform.IcsSubscriptionInput
 import androidx.compose.ui.Alignment
@@ -96,6 +97,8 @@ import com.slingshot.planner.shared.generated.resources.lunar_event
 import com.slingshot.planner.shared.generated.resources.paper_copies_body
 import com.slingshot.planner.shared.generated.resources.paper_copies_title
 import com.slingshot.planner.shared.generated.resources.privacy_policy_body
+import com.slingshot.planner.shared.generated.resources.privacy_policy_body_desktop
+import com.slingshot.planner.shared.generated.resources.privacy_policy_body_ios
 import com.slingshot.planner.shared.generated.resources.privacy_policy_title
 import com.slingshot.planner.shared.generated.resources.privacy_url
 import com.slingshot.planner.shared.generated.resources.report_issues_url
@@ -594,10 +597,16 @@ fun LongHaulPaperCopiesDialog(
 @Composable
 fun PrivacyPolicyDialog(
     onOpenWebsite: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    appPlatform: AppPlatform = AppPlatform.DESKTOP
 ) {
     val scrollState = rememberScrollState()
     val onlineUrl = stringResource(Res.string.privacy_url)
+    val bodyRes = when (appPlatform) {
+        AppPlatform.ANDROID -> Res.string.privacy_policy_body
+        AppPlatform.IOS -> Res.string.privacy_policy_body_ios
+        AppPlatform.DESKTOP -> Res.string.privacy_policy_body_desktop
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.privacy_policy_title), fontWeight = FontWeight.Bold) },
@@ -610,7 +619,7 @@ fun PrivacyPolicyDialog(
                         .verticalScroll(scrollState)
                 ) {
                     Text(
-                        text = stringResource(Res.string.privacy_policy_body),
+                        text = stringResource(bodyRes),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(12.dp))

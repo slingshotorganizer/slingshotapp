@@ -1,0 +1,140 @@
+# Slingshot Organizer
+# Copyright (C) 2021-2026 Slingshot Collective
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Release Packages
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (e.g. 2.0.1)'
+        required: false
+        default: '2.0.1'
+
+permissions:
+  contents: read
+
+jobs:
+  package-desktop:
+    name: Desktop Installer (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: Linux .deb
+            task: packageDeb
+            artifact_name: desktop-linux-deb
+            output_glob: 'desktopApp/build/compose/binaries/main/deb/*.deb'
+          - os: macos-latest
+            label: macOS .dmg
+            task: packageDmg
+            artifact_name: desktop-macos-dmg
+            output_glob: 'desktopApp/build/compose/binaries/main/dmg/*.dmg'
+          - os: windows-latest
+            label: Windows .msi
+            task: packageMsi
+            artifact_name: desktop-windows-msi
+            output_glob: 'desktopApp/build/compose/binaries/main/msi/*.msi'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils
+
+      - name: Set up JDK 21 (Adoptium Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve package version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF#refs/tags/v}"
+          else
+            VER="${{ inputs.version || '2.0.1' }}"
+          fi
+          echo "version=${VER}" >> "${GITHUB_OUTPUT}"
+
+      - name: Build ${{ matrix.label }}
+        shell: bash
+        run: ./gradlew :desktopApp:${{ matrix.task }} -PpackageVersion="${{ steps.ver.outputs.version }}" --no-daemon
+
+      - name: Upload ${{ matrix.label }} Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.output_glob }}
+          if-no-files-found: error
+
+  package-android:
+    name: Android Unsigned Release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Adoptium Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Unit Tests & Build Unsigned Release APK
+        run: ./gradlew :shared:jvmTest :shared:testAndroidHostTest :androidApp:assembleRelease --no-daemon
+
+      - name: Upload Unsigned Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-unsigned-apk
+          path: androidApp/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [package-desktop, package-android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download All Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Rename unsigned Android APK cleanly
+        run: |
+          shopt -s nullglob
+          TAG="${GITHUB_REF#refs/tags/}"
+          for f in release-assets/*release-unsigned*.apk; do
+            mv "$f" "release-assets/SlingshotOrganizer-${TAG}-unsigned.apk"
+          done
+          ls -la release-assets/
+
+      - name: Create / Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

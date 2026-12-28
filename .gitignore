@@ -28,13 +28,22 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# macOS / iOS / Xcode
+# macOS / iOS / Xcode & Apple signing secrets
 .DS_Store
 iosApp/DerivedData/
 iosApp/*.xcworkspace/xcuserdata/
 iosApp/*.xcodeproj/xcuserdata/
 iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
 iosApp/Pods/
+*.ipa
+*.xcarchive
+*.p12
+*.p8
+*.cer
+*.csr
+*.mobileprovision
+*AuthKey_*.p8
+ios_signing_secrets/
 
 # Local artwork extraction tools & raw SVG/PNG galleries (not published to Git)
 local_artwork/

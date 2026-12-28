@@ -1,0 +1,179 @@
+# Slingshot Organizer — Multiplatform CI
+# Copyright (C) 2021-2026 Slingshot Collective
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  guardrails:
+    name: Privacy, GPLv3 & Secret Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for accidental secrets, keystores, or personal paths
+        run: |
+          set -euo pipefail
+          FORBIDDEN_FILES="$(git ls-files | grep -E '\.(jks|keystore|p12|pfx|pem|key)$|play-uploader.*\.json$|service-account.*\.json$|(^|/)\.env(\.|$)' || true)"
+          if [[ -n "${FORBIDDEN_FILES}" ]]; then
+            echo "::error::Forbidden key/secret file(s) tracked in Git:"
+            echo "${FORBIDDEN_FILES}"
+            exit 1
+          fi
+
+          PRIVATE_KEYS="$(git grep -nI 'PRIVATE KEY-----' -- ':!.github/workflows/*' || true)"
+          if [[ -n "${PRIVATE_KEYS}" ]]; then
+            echo "::error::Private key material detected in repository:"
+            echo "${PRIVATE_KEYS}"
+            exit 1
+          fi
+
+          PERSONAL_PATHS="$(git grep -nIE '(/home/[a-zA-Z0-9_-]+/|/Users/[a-zA-Z0-9_-]+/)' -- ':!.github/workflows/*' ':!shared/src/commonMain/composeResources/files/historicalevents.txt' || true)"
+          if [[ -n "${PERSONAL_PATHS}" ]]; then
+            echo "::error::Hardcoded personal filesystem path detected:"
+            echo "${PERSONAL_PATHS}"
+            exit 1
+          fi
+          echo "No secrets, keystores, or hardcoded personal paths found."
+
+      - name: Verify GPLv3 SPDX headers on source, script, and config files
+        run: |
+          set -euo pipefail
+          MISSING=0
+          while IFS= read -r f; do
+            [[ ! -f "$f" ]] && continue
+            if ! head -n 12 "$f" | grep -qE '(GPL-3\.0|GNU General Public License)'; then
+              echo "::error file=$f::Missing GPLv3 license header (SPDX-License-Identifier: GPL-3.0-or-later)"
+              MISSING=1
+            fi
+          done < <(git ls-files \
+            ':!LICENSE' \
+            ':!*.md' \
+            ':!.gitignore' \
+            ':!gradlew' \
+            ':!gradlew.bat' \
+            ':!gradle/wrapper/*' \
+            ':!*/composeResources/drawable/*' \
+            ':!*/composeResources/files/*' \
+            ':!*.png' ':!*.icns' ':!*.ico' ':!*.svg' ':!*.html' ':!*.json' ':!*.jar')
+
+          if [[ "${MISSING}" -ne 0 ]]; then
+            exit 1
+          fi
+          echo "All checked source, script, and config files carry GPLv3 headers."
+
+  jvm-and-android:
+    name: Shared Tests, Android APK & Desktop Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Adoptium Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run shared JVM & Android host unit tests
+        run: ./gradlew :shared:jvmTest :shared:testAndroidHostTest --no-daemon
+
+      - name: Assemble Android Debug APK & Compile Desktop App
+        run: ./gradlew :androidApp:assembleDebug :desktopApp:classes --no-daemon
+
+      - name: Verify Merged Android Manifest Privacy Permissions
+        run: |
+          set -euo pipefail
+          MERGED_MANIFEST="androidApp/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml"
+          if [[ ! -f "${MERGED_MANIFEST}" ]]; then
+            echo "::error::Merged AndroidManifest.xml not found at ${MERGED_MANIFEST}"
+            exit 1
+          fi
+
+          PERMS="$(grep -oE 'uses-permission[^>]*android:name="[^"]+"' "${MERGED_MANIFEST}" | sed -E 's/.*"([^"]+)"/\1/' | sort -u || true)"
+          echo "Detected merged APK permissions:"
+          echo "${PERMS}"
+
+          while IFS= read -r perm; do
+            [[ -z "${perm}" ]] && continue
+            case "${perm}" in
+              android.permission.READ_CALENDAR|\
+              android.permission.WRITE_CALENDAR|\
+              com.slingshot.planner.slingshotplanner.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)
+                ;;
+              *)
+                echo "::error file=${MERGED_MANIFEST}::Unexpected Android permission '${perm}' found in merged manifest! Slingshot Organizer on Android must remain strictly offline/Calendar-only."
+                exit 1
+                ;;
+            esac
+          done <<< "${PERMS}"
+          echo "Merged Android manifest verified: strictly READ_CALENDAR & WRITE_CALENDAR."
+
+      - name: Upload Test Reports on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            shared/build/reports/tests/
+            androidApp/build/reports/
+
+  ios-build:
+    name: iOS Arm64 Build & Kotlin/Native Tests (macOS)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Adoptium Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure XcodeGen is installed and generate Xcode project if needed
+        run: |
+          if [ ! -d "iosApp/iosApp.xcodeproj" ]; then
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              brew install xcodegen
+            fi
+            (cd iosApp && xcodegen generate)
+          fi
+
+      - name: Run Kotlin/Native iOS Simulator unit tests
+        run: ./gradlew :shared:iosSimulatorArm64Test --no-daemon
+
+      - name: Build unsigned Release iOS app (arm64 device SDK check)
+        run: |
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""

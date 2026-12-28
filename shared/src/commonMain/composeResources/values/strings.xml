@@ -66,7 +66,7 @@
     <string name="tooltip_day_view">Day View (Ctrl+3)</string>
     <string name="tooltip_add_event">Add Event (Ctrl+N)</string>
     <string name="tooltip_sync">Sync Calendars (Ctrl+R)</string>
-    <string name="tooltip_menstrual">Click or press Space to toggle flow; long-press or right-click for Menstrual Calendar</string>
+    <string name="tooltip_menstrual">Tap or click (or press Space) to toggle flow; long-press or right-click for Menstrual Calendar</string>
     <string name="tooltip_moon_phase">View Lunar Event (Enter)</string>
     <string name="tooltip_historical_events">View all historical events (Enter)</string>
     <string name="tooltip_event_item">View event details (Enter)</string>
@@ -108,7 +108,7 @@
     <string name="settings_title_menstrual_irregular">Ignore irregular/missing flows</string>
     <string name="settings_summary_menstrual_irregular">Disable if you are 100%% accurate in reporting and/or wish to track irregular cycles</string>
     <string name="settings_menstrual_help">Usage</string>
-    <string name="settings_menstrual_help_summary">Click on the dot/blood-drop (or press Space when a day is selected) to indicate if you had a flow on a given day. Long-press or right-click on the dot/blood-drop to bring up the menstrual calendar.</string>
+    <string name="settings_menstrual_help_summary">Tap or click on the dot/blood-drop (or press Space when a day is selected) to indicate if you had a flow on a given day. Long-press or right-click on the dot/blood-drop to bring up the menstrual calendar.</string>
 
     <string name="settings_title_cloud_backup">Google Play backup</string>
     <string name="settings_summary_cloud_backup">Back up interface settings and menstrual calendar for new devices</string>
@@ -160,7 +160,7 @@ Copyright (C) 2021–2026 Slingshot Collective. This program is free software: y
 
     <string name="contact_list_url">https://slingshotcollective.org/radical-contact-list/</string>
     <string name="essays_url">https://slingshotcollective.org/the-essays-that-appear-in-the-slingshot-organizer/</string>
-    <string name="privacy_url">https://docs.google.com/document/d/1yYxAhMsCi-FfO6gl4N9rXqI1C7DaBRP8wBaIm1OZBIA/edit?usp=sharing</string>
+    <string name="privacy_url">https://github.com/slingshotorganizer/slingshotapp/blob/main/PRIVACY_POLICY.md</string>
 
     <string name="privacy_policy_title">Slingshot Organizer Privacy Policy</string>
     <string name="privacy_policy_body">The Slingshot Collective (hereafter "Slingshot") values your privacy, and the Slingshot Organizer Mobile Application (hereafter the "Application") was designed to protect your personal information. This document outlines exactly how the Application accesses and uses your personal information.
@@ -172,6 +172,26 @@ Calendar events viewed, created, edited, or deleted in the Application are store
 By default, the "Google Play backup" option in Settings is enabled. When enabled, your interface settings and menstrual calendar events are backed up to Google Play using Android\'s standard system backup mechanisms so they can be restored automatically if you reinstall the Application or move to a new device; this backup data is never accessed by Slingshot or any third party. You may disable this option at any time in Settings. Disabling "Google Play backup" means your interface settings and menstrual calendar data remain strictly on your device (excluded from cloud backup and device transfer), though in the event of uninstallation or getting a new device, that data will not be transferred automatically.
 
 The Application does not request direct Internet access, collect analytics, track users, or send any information accessed or stored by the Application to Slingshot, other applications, or any third party.
+
+If you have any privacy-related questions or concerns regarding the Application or Slingshot, please contact us at: slingshotorganizer@gmail.com.</string>
+
+    <string name="privacy_policy_body_ios">The Slingshot Collective (hereafter "Slingshot") values your privacy, and Slingshot Organizer (hereafter the "Application") was designed to protect your personal information. This document outlines how the Application accesses and stores your personal information on iPhone and iPad.
+
+In order to display and manage your personal schedule, the Application requests iOS Calendar permission via Apple EventKit. When granted, this allows the Application to read and write calendar events across the calendar accounts configured in your device\'s iOS Settings (such as iCloud, CalDAV, Google Calendar, Exchange, or On My iPhone). You may enable or disable individual calendar accounts and calendars at any time in the Application\'s Settings, or revoke Calendar access in iOS Settings (in which case the Application continues to work offline using a local on-device calendar). The Application never accesses your contacts, location, photos, or microphone.
+
+Calendar events viewed, created, edited, or deleted in the Application are stored in your device\'s native iOS Calendar store, which synchronizes only with the calendar accounts you have configured in iOS Settings.
+
+Your interface preferences and optional menstrual cycle records are stored locally on your device. If you have iCloud Backup or encrypted device backups enabled in your iOS system settings, iOS may include this local app data in your personal device backup so it can be restored when you move to a new device; this data is never transmitted to or accessed by Slingshot or any third party.
+
+The Application collects zero analytics, includes no advertising or tracking SDKs, and never sends your calendar or menstrual data to Slingshot or any third party.
+
+If you have any privacy-related questions or concerns regarding the Application or Slingshot, please contact us at: slingshotorganizer@gmail.com.</string>
+
+    <string name="privacy_policy_body_desktop">The Slingshot Collective (hereafter "Slingshot") values your privacy, and Slingshot Organizer (hereafter the "Application") was designed to protect your personal information. This document outlines how the Application accesses and stores your personal information on Desktop.
+
+By default, your calendars, events, interface preferences, and optional menstrual cycle records are stored strictly locally on your computer. If you choose to connect a CalDAV account or subscribe to an iCalendar (.ics) URL in Settings, the Application communicates directly and exclusively with the calendar server URLs you configure.
+
+The Application collects zero analytics, includes no telemetry or trackers, and never sends your calendar or menstrual data to Slingshot or any third party.
 
 If you have any privacy-related questions or concerns regarding the Application or Slingshot, please contact us at: slingshotorganizer@gmail.com.</string>
 </resources>

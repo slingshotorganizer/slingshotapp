@@ -7,7 +7,7 @@ Thanks for your interest in contributing to **Slingshot Organizer**! As an all-v
 - **Code & Bug Fixes**: Check open issues or open a new one if you're planning a larger change. Before opening a pull request, run the unit tests (`./gradlew :shared:jvmTest :shared:testAndroidHostTest`) to make sure everything builds and passes.
 - **Privacy First**: Slingshot Organizer never collects analytics, telemetry, or user tracking data. Contributions should avoid adding network calls or device permissions that aren't strictly required by a user-initiated calendar feature.
 - **Radical Historical Dates**: Historical entries live in `shared/src/commonMain/composeResources/files/historicalevents.txt`. When proposing new dates or corrections, please include a brief note or source in your pull request description so we can verify the date and year.
-- **Hand-Drawn Artwork**: Monochrome vector drawings live in `shared/src/commonMain/composeResources/drawable/` (and standalone SVGs in `artwork_svgs/`). Drawings named with `month_*`, `day_*`, `number_*`, `year_*`, `divider_*`, `vertical_*`, or `art_*` are picked up automatically at build time.
+- **Hand-Drawn Artwork**: Monochrome vector drawings live in `shared/src/commonMain/composeResources/drawable/`. Drawings named with `month_*`, `day_*`, `number_*`, `year_*`, `divider_*`, `vertical_*`, or `art_*` are picked up automatically at build time.
 - **License Headers**: Please include the standard `SPDX-License-Identifier: GPL-3.0-or-later` header at the top of any new source or script files.
 
 ## Licensing & App Store Distribution

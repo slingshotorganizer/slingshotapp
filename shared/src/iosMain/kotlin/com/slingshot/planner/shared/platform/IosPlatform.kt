@@ -946,6 +946,7 @@ class IosCalendarSyncService : CalendarSyncService {
 }
 
 class IosPlatformEnvironment : PlatformEnvironment {
+    override val appPlatform: AppPlatform = AppPlatform.IOS
     override val storage: PlatformStorage = IosPlatformStorage()
     override val calendarService: CalendarSyncService = IosCalendarSyncService()
 

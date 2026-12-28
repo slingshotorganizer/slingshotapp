@@ -60,7 +60,10 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "SlingshotOrganizer"
-            packageVersion = "2.0.1"
+            val requestedVersion = (findProperty("packageVersion") as? String)
+                ?.removePrefix("v")
+                ?.takeIf { it.matches(Regex("""[1-9]\d*\.\d+\.\d+""")) }
+            packageVersion = requestedVersion ?: "2.0.1"
             description = "Slingshot Organizer - Radical Calendar Planner"
             vendor = "Slingshot Collective"
             copyright = "Copyright (C) 2021-2026 Slingshot Collective (GPL-3.0-or-later)"
@@ -68,6 +71,11 @@ compose.desktop {
 
             linux {
                 iconFile.set(project.file("icons/icon.png"))
+            }
+
+            windows {
+                menuGroup = "Slingshot Organizer"
+                upgradeUuid = "7a84e3d4-5c61-4b92-9f18-2d0b4e8c91a3"
             }
         }
     }

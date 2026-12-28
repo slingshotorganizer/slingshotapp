@@ -95,6 +95,7 @@ import com.slingshot.planner.shared.model.CalendarEntry
 import com.slingshot.planner.shared.model.CalendarTab
 import com.slingshot.planner.shared.model.SlingshotSettings
 import com.slingshot.planner.shared.model.TopBarHeight
+import com.slingshot.planner.shared.platform.AppPlatform
 import com.slingshot.planner.shared.platform.CalDavAccountInput
 import com.slingshot.planner.shared.platform.IcsSubscriptionInput
 import com.slingshot.planner.shared.ui.components.AboutSlingshotDialog
@@ -142,6 +143,8 @@ fun SettingsDrawerContent(
     onImportIcsClick: (() -> Unit)? = null,
     onExportIcsClick: (() -> Unit)? = null,
     onSystemCalendarPermissionAction: (() -> Unit)? = null,
+    supportsGooglePlayBackup: Boolean = false,
+    appPlatform: AppPlatform = AppPlatform.DESKTOP,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -359,17 +362,19 @@ fun SettingsDrawerContent(
                         onClick = { onSubScreenChange(SettingsSubScreen.MENSTRUAL) }
                     )
 
-                    // 4. Google Play Backup toggle (defaults to ON)
-                    DrawerCheckboxItem(
-                        title = stringResource(Res.string.settings_title_cloud_backup),
-                        summary = stringResource(Res.string.settings_summary_cloud_backup),
-                        checked = settings.cloudBackupEnabled,
-                        indented = false,
-                        enabled = true,
-                        onCheckedChange = { enabled ->
-                            onUpdateSettings { it.copy(cloudBackupEnabled = enabled) }
-                        }
-                    )
+                    // 4. Google Play Backup toggle (Android only; hidden on iOS & Desktop)
+                    if (supportsGooglePlayBackup) {
+                        DrawerCheckboxItem(
+                            title = stringResource(Res.string.settings_title_cloud_backup),
+                            summary = stringResource(Res.string.settings_summary_cloud_backup),
+                            checked = settings.cloudBackupEnabled,
+                            indented = false,
+                            enabled = true,
+                            onCheckedChange = { enabled ->
+                                onUpdateSettings { it.copy(cloudBackupEnabled = enabled) }
+                            }
+                        )
+                    }
 
                     HorizontalDivider(
                         color = Color.DarkGray.copy(alpha = 0.25f),
@@ -638,7 +643,8 @@ fun SettingsDrawerContent(
     if (showPrivacyDialog) {
         PrivacyPolicyDialog(
             onOpenWebsite = onOpenExternalUrl,
-            onDismiss = { showPrivacyDialog = false }
+            onDismiss = { showPrivacyDialog = false },
+            appPlatform = appPlatform
         )
     }
 
