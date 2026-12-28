@@ -70,7 +70,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.slingshot.planner.shared.data.ArtworkCatalog
@@ -79,6 +84,7 @@ import com.slingshot.planner.shared.data.toComposeColor
 import com.slingshot.planner.shared.generated.resources.Res
 import com.slingshot.planner.shared.generated.resources.about_body
 import com.slingshot.planner.shared.generated.resources.about_license_notice
+import com.slingshot.planner.shared.generated.resources.about_report_issues_prefix
 import com.slingshot.planner.shared.generated.resources.about_title
 import com.slingshot.planner.shared.generated.resources.color_picker_default_title
 import com.slingshot.planner.shared.generated.resources.dialog_cancel
@@ -92,6 +98,7 @@ import com.slingshot.planner.shared.generated.resources.paper_copies_title
 import com.slingshot.planner.shared.generated.resources.privacy_policy_body
 import com.slingshot.planner.shared.generated.resources.privacy_policy_title
 import com.slingshot.planner.shared.generated.resources.privacy_url
+import com.slingshot.planner.shared.generated.resources.report_issues_url
 import com.slingshot.planner.shared.generated.resources.source_repo_url
 import com.slingshot.planner.shared.generated.resources.tooltip_close_esc
 import com.slingshot.planner.shared.model.HistoricalEventItem
@@ -454,6 +461,8 @@ fun AboutSlingshotDialog(
 ) {
     val scrollState = rememberScrollState()
     val sourceRepoUrl = stringResource(Res.string.source_repo_url)
+    val reportIssuesPrefix = stringResource(Res.string.about_report_issues_prefix)
+    val reportIssuesUrl = stringResource(Res.string.report_issues_url)
     val gplLicenseUrl = stringResource(Res.string.gpl_license_url)
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -479,6 +488,27 @@ fun AboutSlingshotDialog(
                             .handCursor()
                             .clickable { onOpenWebsite("https://slingshotcollective.org") }
                             .padding(vertical = 4.dp)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = buildAnnotatedString {
+                            append("$reportIssuesPrefix ")
+                            withLink(
+                                LinkAnnotation.Clickable(
+                                    tag = "report_issues",
+                                    styles = TextLinkStyles(
+                                        style = SpanStyle(
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    ),
+                                    linkInteractionListener = { onOpenWebsite(reportIssuesUrl) }
+                                )
+                            ) {
+                                append(reportIssuesUrl)
+                            }
+                        },
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(

@@ -59,6 +59,7 @@ import com.slingshot.planner.shared.generated.resources.Res
 import com.slingshot.planner.shared.generated.resources.contact_list_url
 import com.slingshot.planner.shared.generated.resources.essays_url
 import com.slingshot.planner.shared.generated.resources.privacy_url
+import com.slingshot.planner.shared.generated.resources.report_issues_url
 import com.slingshot.planner.shared.generated.resources.settings_category_about
 import com.slingshot.planner.shared.generated.resources.settings_category_account
 import com.slingshot.planner.shared.generated.resources.settings_category_contact_list
@@ -67,6 +68,7 @@ import com.slingshot.planner.shared.generated.resources.settings_category_interf
 import com.slingshot.planner.shared.generated.resources.settings_category_menstrual
 import com.slingshot.planner.shared.generated.resources.settings_category_paper_copies
 import com.slingshot.planner.shared.generated.resources.settings_category_privacy
+import com.slingshot.planner.shared.generated.resources.settings_category_report_issues
 import com.slingshot.planner.shared.generated.resources.settings_category_resources
 import com.slingshot.planner.shared.generated.resources.settings_menstrual_help
 import com.slingshot.planner.shared.generated.resources.settings_menstrual_help_summary
@@ -162,6 +164,7 @@ fun SettingsDrawerContent(
     val contactListUrl = stringResource(Res.string.contact_list_url)
     val essaysUrl = stringResource(Res.string.essays_url)
     val privacyUrl = stringResource(Res.string.privacy_url)
+    val reportIssuesUrl = stringResource(Res.string.report_issues_url)
 
     Column(
         modifier = modifier
@@ -380,21 +383,28 @@ fun SettingsDrawerContent(
                         onClick = { showAboutDialog = true }
                     )
 
-                    // 6. Support / Paper Copies (Long Haul bookstore)
+                    // 6. Support Slingshot (Long Haul bookstore / paper copies)
                     DrawerNavItem(
                         title = stringResource(Res.string.settings_category_paper_copies),
                         showChevron = false,
                         onClick = { showPaperCopiesDialog = true }
                     )
 
-                    // 7. Resources -> Sub-screen
+                    // 7. Report issues
+                    DrawerNavItem(
+                        title = stringResource(Res.string.settings_category_report_issues),
+                        showChevron = false,
+                        onClick = { onOpenExternalUrl(reportIssuesUrl) }
+                    )
+
+                    // 8. Resources -> Sub-screen
                     DrawerNavItem(
                         title = stringResource(Res.string.settings_category_resources),
                         showChevron = true,
                         onClick = { onSubScreenChange(SettingsSubScreen.RESOURCES) }
                     )
 
-                    // 8. Privacy Policy
+                    // 9. Privacy Policy
                     DrawerNavItem(
                         title = stringResource(Res.string.settings_category_privacy),
                         showChevron = false,

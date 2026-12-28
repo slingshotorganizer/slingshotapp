@@ -114,7 +114,8 @@
     <string name="settings_summary_cloud_backup">Back up interface settings and menstrual calendar for new devices</string>
 
     <string name="settings_category_about">About</string>
-    <string name="settings_category_paper_copies">Support / Paper Copies</string>
+    <string name="settings_category_paper_copies">Support Slingshot</string>
+    <string name="settings_category_report_issues">Report issues</string>
     <string name="settings_category_resources">Resources</string>
     <string name="settings_category_contact_list">Radical Contacts</string>
     <string name="settings_category_essays">Essays</string>
@@ -149,7 +150,9 @@ Drop us a line if you would like to get involved!</string>
 
     <string name="about_license_notice">Free &amp; Open-Source Software (GNU GPLv3+)
 Copyright (C) 2021–2026 Slingshot Collective. This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program comes with ABSOLUTELY NO WARRANTY.</string>
+    <string name="about_report_issues_prefix">To report issues and bugs with the app, please open a ticket here:</string>
     <string name="source_repo_url">https://github.com/slingshotorganizer/slingshotapp</string>
+    <string name="report_issues_url">https://github.com/slingshotorganizer/slingshotapp/issues/new</string>
     <string name="gpl_license_url">https://www.gnu.org/licenses/gpl-3.0.html</string>
 
     <string name="paper_copies_title">Get a Paper Slingshot Organizer</string>

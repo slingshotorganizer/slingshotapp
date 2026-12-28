@@ -26,7 +26,7 @@ Prefer ink on paper—or want to support the collective? Pick up the annual prin
 
 ## For Developers
 
-Contributions, bug reports, translations, new historical dates, and fresh hand-drawn artwork are always welcome!
+Contributions, bug reports, translations, new historical dates, and fresh hand-drawn artwork are always welcome! Before opening a pull request, please review [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and our GPLv3 / App Store contributor terms.
 
 ### Running & Building From Source
 
