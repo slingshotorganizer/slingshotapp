@@ -30,7 +30,6 @@ import android.provider.CalendarContract.Instances
 import android.provider.CalendarContract.Reminders
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.google.android.gms.common.AccountPicker
 import com.slingshot.planner.shared.data.ColourPalette
 import com.slingshot.planner.shared.data.LegacyV1MigrationParser
 import com.slingshot.planner.shared.model.CalendarAccount
@@ -184,24 +183,15 @@ class AndroidGoogleCalendarService(
     }
 
     fun launchAccountPicker() {
-        val intent = try {
-            AccountPicker.newChooseAccountIntent(
-                AccountPicker.AccountChooserOptions.Builder()
-                    .setAllowableAccountsTypes(listOf(GOOGLE_ACCOUNT_TYPE))
-                    .build()
-            )
-        } catch (_: Exception) {
-            @Suppress("DEPRECATION")
-            AccountManager.newChooseAccountIntent(
-                null,
-                null,
-                arrayOf(GOOGLE_ACCOUNT_TYPE),
-                null,
-                null,
-                null,
-                null
-            )
-        }
+        val intent = AccountManager.newChooseAccountIntent(
+            null,
+            null,
+            arrayOf(GOOGLE_ACCOUNT_TYPE),
+            null,
+            null,
+            null,
+            null
+        )
         _accountPickerRequests.trySend(intent)
     }
 

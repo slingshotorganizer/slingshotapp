@@ -14,10 +14,6 @@ serialization = "1.13.0"
 material-icons = "1.7.3"
 androidx-activity = "1.13.0"
 androidx-core = "1.17.0"
-play-services-auth = "21.5.1"
-google-api-client = "2.9.4"
-google-calendar-api = "v3-rev20261207-2.9.4"
-google-http-client = "2.2.1"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -47,12 +43,6 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
-
-play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
-google-api-client-android = { module = "com.google.api-client:google-api-client-android", version.ref = "google-api-client" }
-google-api-services-calendar = { module = "com.google.apis:google-api-services-calendar", version.ref = "google-calendar-api" }
-google-http-client-gson = { module = "com.google.http-client:google-http-client-gson", version.ref = "google-http-client" }
-google-http-client-android = { module = "com.google.http-client:google-http-client-android", version.ref = "google-http-client" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

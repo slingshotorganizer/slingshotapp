@@ -44,20 +44,20 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Install Linux packaging tools
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fakeroot binutils
 
       - name: Set up JDK 21 (Adoptium Temurin)
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Resolve package version
         id: ver
@@ -75,7 +75,7 @@ jobs:
         run: ./gradlew :desktopApp:${{ matrix.task }} -PpackageVersion="${{ steps.ver.outputs.version }}" --no-daemon
 
       - name: Upload ${{ matrix.label }} Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: ${{ matrix.artifact_name }}
           path: ${{ matrix.output_glob }}
@@ -86,10 +86,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up JDK 21 (Adoptium Temurin)
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
@@ -103,13 +103,13 @@ jobs:
           yes | "${SDKMANAGER}" --licenses > /dev/null || true
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Run Unit Tests & Build Unsigned Release APK
         run: ./gradlew :shared:jvmTest :shared:testAndroidHostTest :androidApp:assembleRelease --no-daemon
 
       - name: Upload Unsigned Release APK
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: android-release-unsigned-apk
           path: androidApp/build/outputs/apk/release/*.apk
@@ -124,7 +124,7 @@ jobs:
       contents: write
     steps:
       - name: Download All Release Artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: release-assets
           merge-multiple: true
@@ -138,8 +138,15 @@ jobs:
           done
           ls -la release-assets/
 
-      - name: Create / Update GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: release-assets/*
-          generate_release_notes: true
+      - name: Create / Update GitHub Release via GitHub CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --clobber
+          else
+            gh release create "${TAG}" release-assets/* --title "Slingshot Organizer ${TAG}" --generate-notes
+          fi
