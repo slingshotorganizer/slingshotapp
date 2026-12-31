@@ -11,8 +11,8 @@
       <verify-metadata>false</verify-metadata>
       <verify-signatures>false</verify-signatures>
       <trusted-artifacts>
-         <trust group="^org[.]jetbrains($|([.].*))" name=".*-(iosarm64|iossimulatorarm64).*" regex="true" reason="iOS Kotlin/Native klibs resolved only on macOS hosts"/>
-         <trust group="^androidx($|([.].*))" name=".*-(iosarm64|iossimulatorarm64).*" regex="true" reason="iOS AndroidX klibs resolved only on macOS hosts"/>
+         <trust group="^org[.]jetbrains($|([.].*))" name="^(ui-uikit|.*-([iI][oO][sS]|[uU][iI][kK][iI][tT])([sS]im(ulator)?)?([aA]rm64|[xX]64).*)" regex="true" reason="iOS Kotlin/Native klibs and Compose resources resolved only on macOS hosts"/>
+         <trust group="^androidx($|([.].*))" name=".*-([iI][oO][sS]|[uU][iI][kK][iI][tT])([sS]im(ulator)?)?([aA]rm64|[xX]64).*" regex="true" reason="iOS AndroidX klibs resolved only on macOS hosts"/>
          <trust group="org.jetbrains.kotlin" name="kotlin-native-.*" regex="true" reason="Host-specific Kotlin/Native prebuilt compiler bundles"/>
          <trust file=".*(macos|osx|darwin).*[.](tar[.]gz|zip|jar|klib)" regex="true" reason="macOS host native binaries not resolved on Linux"/>
          <trust file=".*(windows|win32|mingw).*[.](zip|jar)" regex="true" reason="Windows host native binaries not resolved on Linux"/>
